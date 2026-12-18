@@ -1,0 +1,46 @@
+# Changelog
+
+All notable changes to RepeaterKit are documented in this file.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.2] - 2026-12-18
+
+### Added
+- WordPress 6.5+ `Requires Plugins: advanced-custom-fields` header in `repeaterkit.php`.
+
+### Fixed
+- Fixed `+ Add Subfield` and `+ Add Row` dashicon vertical alignment inside buttons.
+- Increased Sub Fields Actions column width and icon spacing so the delete icon has balanced right padding.
+
+## [1.0.1] - 2026-12-17
+
+### Fixed
+- Fixed duplicate field settings rendering in ACF 6+ General tab (`render_field_settings` vs `render_field_general_settings`).
+- Fixed Layout radio button selection state caused by duplicate field settings markup.
+- Fixed Sub Fields builder table layout overflowing its container and squeezing Label/Name inputs.
+- Fixed Sub Fields drag-and-drop reordering and automatic row re-indexing.
+- Preserved `<select>` and `<textarea>` values when duplicating repeater rows in the post editor.
+- Improved Row layout in the post editor with ACF-native left-aligned labels (`-left`).
+
+### Added
+- Collapsible Subfield Options drawer in the Field Group editor for Choices (Select, Checkbox, Radio, Button Group), Instructions, Default Value, Placeholder, Column Width (%), Min/Max/Step, and Return Format.
+- Duplicate Subfield action and live sync of Collapsed Row Summary Field options.
+- Hidden Collapse/Expand All toolbar buttons when Table layout is active.
+
+## [1.0.0] - 2026-10-29
+
+### Added
+- Canonical field type `repeaterkit_repeater` for Advanced Custom Fields (ACF) and Secure Custom Fields (SCF).
+- Three presentation layouts: Table, Block, and Row layouts.
+- In-admin Subfields Builder within the ACF Field Group editor.
+- High-performance Single-Meta database persistence model.
+- 19 supported subfield types: Text, Textarea, Number, Email, URL, True/False, Select, Checkbox, Radio, Color Picker, Date Picker, Image, File (wp.media), WYSIWYG Editor (TinyMCE), Time Picker, Date-Time Picker, Range, Button Group, and Link.
+- WCAG 2.2 Level AA accessibility compliance with live screen reader announcements via `wp.a11y.speak()`.
+- Keyboard-operable row reordering with "Move up" and "Move down" actions.
+- Drag-and-drop row reordering using jQuery UI Sortable with TinyMCE unmount/remount protection.
+- Per-field JSON export and import for editor row data with nonce and capability checks.
+- Public template API: `rpk_have_rows()`, `rpk_the_row()`, `rpk_get_sub_field()`, `rpk_the_sub_field()`, `rpk_get_rows()`, and `rpk_get_row_count()`.
+- Server-side validation with targeted error mapping on subfield inputs.
+- Robust data recovery safely handling malformed, serialized, or legacy data without fatal errors.
+- Comprehensive automated test suite for PHP and JavaScript.

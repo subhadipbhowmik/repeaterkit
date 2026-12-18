@@ -1,0 +1,74 @@
+<?xml version="1.0"?>
+<ruleset name="RepeaterKit Coding Standards">
+	<description>PHPCS configuration for RepeaterKit WordPress Plugin</description>
+
+	<!-- Scan all PHP files in plugin -->
+	<file>.</file>
+
+	<!-- Exclude build, tests, poc, docs, and vendor directories -->
+	<exclude-pattern>*/build/*</exclude-pattern>
+	<exclude-pattern>*/poc/*</exclude-pattern>
+	<exclude-pattern>*/tests/*</exclude-pattern>
+	<exclude-pattern>*/vendor/*</exclude-pattern>
+	<exclude-pattern>*/docs/*</exclude-pattern>
+	<exclude-pattern>*/node_modules/*</exclude-pattern>
+
+	<!-- Pass flags -->
+	<arg value="ps"/>
+	<arg name="colors"/>
+	<arg name="extensions" value="php"/>
+
+	<!-- PHP version compatibility check (PHP 7.4 - 8.4) -->
+	<config name="testVersion" value="7.4-8.4"/>
+
+	<!-- Rules: WordPress Coding Standards & PHP Compatibility -->
+	<rule ref="WordPress-Core"/>
+	<rule ref="WordPress-Docs"/>
+	<rule ref="WordPress-Extra"/>
+	<rule ref="PHPCompatibilityWP"/>
+
+	<!-- Verify textdomain -->
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="repeaterkit"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- Verify custom prefix -->
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="RepeaterKit"/>
+				<element value="repeaterkit"/>
+				<element value="rpk"/>
+				<element value="RPK"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- Allow documented 3-letter rpk/RPK project prefix -->
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals.ShortPrefixPassed">
+		<severity>0</severity>
+	</rule>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound">
+		<severity>0</severity>
+	</rule>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound">
+		<severity>0</severity>
+	</rule>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound">
+		<severity>0</severity>
+	</rule>
+
+	<!-- Allow slash-separated hook names (e.g. repeaterkit/save_rows) per project specification -->
+	<rule ref="WordPress.NamingConventions.ValidHookName.UseUnderscores">
+		<severity>0</severity>
+	</rule>
+
+	<!-- Allow custom class-rpk-* file naming convention -->
+	<rule ref="WordPress.Files.FileName.InvalidClassFileName">
+		<severity>0</severity>
+	</rule>
+</ruleset>

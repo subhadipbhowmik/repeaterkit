@@ -1,0 +1,7 @@
+[wp.a11y.speak: polite] Action "addRow" -> "New row added."
+[wp.a11y.speak: polite] Action "duplicateRow" -> "Row duplicated."
+[wp.a11y.speak: polite] Action "moveDown" -> "Row moved down."
+[wp.a11y.speak: polite] Action "moveUp" -> "Row moved up."
+[wp.a11y.speak: polite] Action "collapseAll" -> "All rows collapsed."
+[wp.a11y.speak: polite] Action "expandAll" -> "All rows expanded."
+[wp.a11y.speak: polite] Action "removeRow" -> "Row removed."

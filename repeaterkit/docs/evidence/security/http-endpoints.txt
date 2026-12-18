@@ -1,0 +1,29 @@
+
+--- 1. Unauthenticated HTTP Requests ---
+Unauthenticated export HTTP status: 400
+Unauthenticated export response body: 0
+
+--- 2. Authenticating as Administrator ---
+Extracted valid admin nonce: d500ea082b
+
+--- 3. Invalid Nonce with Authenticated Admin Session ---
+Invalid nonce HTTP status: 403
+Invalid nonce response body: -1
+
+--- 4. Valid Admin Export Request ---
+Valid export HTTP status: 200
+Valid export response: {"success":true,"data":{"field":"test_featurestest_features","count":3,"rows":[{"_rpk_id":"r_419lg50y","feature_title":"Row Two","feature_count":20,"feature_link":"https://example.com/2"},{"_rpk_id":"r_gpuxf5d5","feature_title":"Fast Performance","feature_count":99,"feature_link":"https://example.com/fast"},{"_rpk_id":"r_ilm1utj5","feature_title":"Row Three","feature_count":30,"feature_link":"https://example.com/3"}]}}
+
+--- 5. Oversized Payload Import (> 500 KB) ---
+Oversized import HTTP status: 413
+Oversized import response: {"success":false,"data":{"message":"Payload exceeds 500 KB limit."}}
+
+--- 6. Malformed JSON Import ---
+Malformed JSON import HTTP status: 400
+Malformed JSON import response: {"success":false,"data":{"message":"Invalid JSON syntax."}}
+
+--- 7. Unknown Subfields in Import ---
+Unknown subfields import response: {"success":true,"data":{"count":1,"rows":[{"_rpk_id":"r_220913e8","feature_title":"Legit Feature Title","feature_count":"","feature_link":""}]}}
+RESULT: Unknown injected columns discarded successfully from imported row!
+
+=== ALL REAL HTTP SECURITY ASSERTIONS PASSED ===

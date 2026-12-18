@@ -1,0 +1,7 @@
+﻿=== REPEATERKIT STATIC CODE SECURITY AUDIT ===
+Files scanned: 13
+Hits found: 1
+
+[unserialize] class-rpk-storage.php:52
+  Code: $unserialized = @unserialize( $raw_value, array( 'allowed_classes' => false ) );
+

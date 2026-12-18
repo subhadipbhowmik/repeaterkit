@@ -1,0 +1,204 @@
+﻿Installing...
+Running as single site... To run multisite, use -c tests/phpunit/multisite.xml
+Not running ajax tests. To execute these, use --group ajax.
+Not running ms-files tests. To execute these, use --group ms-files.
+Not running external-http tests. To execute these, use --group external-http.
+PHPUnit 9.6.38 by Sebastian Bergmann and contributors.
+
+...........
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: preg_match(): Passing null to parameter #2 ($subject) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\functions.php on line 3089
+
+Deprecated: urlencode(): Passing null to parameter #1 ($string) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-includes\formatting.php on line 5759
+
+Deprecated: file_exists(): Passing null to parameter #1 ($filename) of type string is deprecated in E:\wp-pluggin\test-env\site-acf\wp-admin\includes\image.php on line 735
+...............                                        26 / 26 (100%)
+
+Time: 00:03.597, Memory: 52.00 MB
+
+OK (26 tests, 57 assertions)

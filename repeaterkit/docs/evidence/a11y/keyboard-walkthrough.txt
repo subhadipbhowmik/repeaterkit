@@ -1,0 +1,4 @@
+[Focus] Initially focused Add button: .button button-primary rpk-action-add
+[Action: Enter on Add Row] Focus moved automatically to first row input: <INPUT> name="acf[field_6ae317180e03a][r_919dwxp8][field_rpk_l6l5hx]" class=""
+[Action: Enter on Move Down] Row 1 moved down to Position 2. Focus retained on Move Down button.
+[Action: Enter on Delete Row] Focus shifted gracefully to: <BUTTON> class="rpk-btn-action rpk-action-delete button-link-delete" (No focus drop to body)

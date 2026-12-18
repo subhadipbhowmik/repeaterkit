@@ -1,0 +1,59 @@
+﻿TAP version 13
+# Subtest: RepeaterKit Real Frontend Controller (rpk-field.js)
+    # Subtest: Real script registers RepeaterKitField with acf.registerFieldType
+    ok 1 - Real script registers RepeaterKitField with acf.registerFieldType
+      ---
+      duration_ms: 228.7236
+      type: 'test'
+      ...
+    # Subtest: Adding a row replaces placeholders and announces to wp.a11y
+    ok 2 - Adding a row replaces placeholders and announces to wp.a11y
+      ---
+      duration_ms: 68.7214
+      type: 'test'
+      ...
+    # Subtest: Deleting a row renumbers subsequent rows and announces to wp.a11y
+    ok 3 - Deleting a row renumbers subsequent rows and announces to wp.a11y
+      ---
+      duration_ms: 274.7274
+      type: 'test'
+      ...
+    # Subtest: Duplicating a row clones inputs with fresh unique ID
+    ok 4 - Duplicating a row clones inputs with fresh unique ID
+      ---
+      duration_ms: 43.497
+      type: 'test'
+      ...
+    # Subtest: Move Up and Move Down correctly reorder DOM rows and update indexes
+    ok 5 - Move Up and Move Down correctly reorder DOM rows and update indexes
+      ---
+      duration_ms: 70.6001
+      type: 'test'
+      ...
+    # Subtest: Subfield builder auto-slugifies label to name
+    ok 6 - Subfield builder auto-slugifies label to name
+      ---
+      duration_ms: 32.1463
+      type: 'test'
+      ...
+    # Subtest: Max rows constraint disables add button
+    ok 7 - Max rows constraint disables add button
+      ---
+      duration_ms: 45.7846
+      type: 'test'
+      ...
+    1..7
+ok 1 - RepeaterKit Real Frontend Controller (rpk-field.js)
+  ---
+  duration_ms: 766.1141
+  type: 'suite'
+  ...
+1..1
+# tests 7
+# suites 1
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2673.665

@@ -1,0 +1,12 @@
+# Dependencies & build outputs
+repeaterkit/node_modules/
+repeaterkit/vendor/
+repeaterkit/docs/research/reference/
+repeaterkit/.phpunit.result.cache
+build/
+*.zip
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log

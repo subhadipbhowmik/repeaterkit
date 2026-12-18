@@ -1,0 +1,662 @@
+/**
+ * RepeaterKit - Admin UI Stylesheet
+ *
+ * All selectors prefixed with .rpk- (BEM naming convention).
+ * Purposeful, minimal WordPress-native admin appearance.
+ * WCAG 2.2 AA compliant focus indicators, contrast, and responsive design.
+ */
+
+/* ==========================================================================
+   Repeater Container & Toolbar
+   ========================================================================== */
+
+.rpk-repeater {
+	position: relative;
+	margin: 10px 0;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+}
+
+.rpk-toolbar {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 8px 12px;
+	background: #f6f7f7;
+	border-bottom: 1px solid #dcdcde;
+	font-size: 12px;
+}
+
+.rpk-toolbar .button-link {
+	text-decoration: none;
+	font-size: 12px;
+	color: #2271b1;
+	padding: 2px 4px;
+}
+
+.rpk-toolbar .button-link:hover,
+.rpk-toolbar .button-link:focus {
+	color: #135e96;
+	text-decoration: underline;
+}
+
+/* ==========================================================================
+   Table Layout
+   ========================================================================== */
+
+.rpk-repeater--table .rpk-table {
+	border: none;
+	box-shadow: none;
+	margin: 0;
+	border-collapse: collapse;
+	width: 100%;
+}
+
+.rpk-table th {
+	background: #f0f0f1;
+	font-weight: 600;
+	text-align: left;
+	padding: 8px 10px;
+	border-bottom: 1px solid #c3c4c7;
+	border-right: 1px solid #e0e0e0;
+	color: #2c3338;
+}
+
+.rpk-table th:last-child {
+	border-right: none;
+}
+
+.rpk-table td {
+	padding: 8px 10px;
+	vertical-align: top;
+	border-bottom: 1px solid #f0f0f1;
+	border-right: 1px solid #f0f0f1;
+}
+
+.rpk-table td:last-child {
+	border-right: none;
+}
+
+.rpk-table tr:hover {
+	background-color: #fbfbfb;
+}
+
+.rpk-table tr.ui-sortable-helper {
+	background-color: #f0f6fc;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+	border: 1px solid #2271b1;
+}
+
+.rpk-table tr.rpk-sortable-placeholder {
+	background-color: #f0f6fc;
+	border: 2px dashed #2271b1;
+	height: 48px;
+}
+
+.rpk-table__col-order {
+	text-align: center;
+	cursor: move;
+	color: #3c434a;
+	font-weight: 600;
+	width: 36px;
+	user-select: none;
+}
+
+.rpk-table__cell .acf-field {
+	padding: 0 !important;
+	border: none !important;
+	background: transparent !important;
+}
+
+/* Visually hide subfield label in table cells while preserving screen reader accessibility (WCAG SC 4.1.2) */
+.rpk-table__cell .acf-label {
+	position: absolute !important;
+	width: 1px !important;
+	height: 1px !important;
+	padding: 0 !important;
+	margin: -1px !important;
+	overflow: hidden !important;
+	clip: rect(0, 0, 0, 0) !important;
+	white-space: nowrap !important;
+	border: 0 !important;
+	display: block !important;
+}
+
+/* ==========================================================================
+   Block Layout
+   ========================================================================== */
+
+.rpk-repeater--block .rpk-rows-list {
+	padding: 10px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.rpk-row--block {
+	border: 1px solid #c3c4c7;
+	background: #fff;
+	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+}
+
+.rpk-row__header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 8px 10px;
+	background: #f6f7f7;
+	border-bottom: 1px solid #dcdcde;
+}
+
+.rpk-row__header-left {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex: 1;
+}
+
+.rpk-row__handle {
+	background: none;
+	border: none;
+	color: #3c434a;
+	cursor: move;
+	padding: 2px 4px;
+	display: flex;
+	align-items: center;
+}
+
+.rpk-row__handle:hover,
+.rpk-row__handle:focus {
+	color: #1d2327;
+}
+
+.rpk-row__toggle {
+	background: none;
+	border: none;
+	padding: 4px;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 13px;
+	font-weight: 600;
+	color: #1d2327;
+	text-align: left;
+}
+
+.rpk-row__toggle:focus {
+	outline: 2px solid #2271b1;
+	outline-offset: 1px;
+}
+
+.rpk-row__toggle-icon {
+	transition: transform 0.15s ease-in-out;
+}
+
+.rpk-row--collapsed .rpk-row__toggle-icon {
+	transform: rotate(-90deg);
+}
+
+.rpk-row--collapsed .rpk-row__body {
+	display: none;
+}
+
+.rpk-row--collapsed .rpk-row__header {
+	border-bottom: none;
+}
+
+.rpk-row__summary {
+	color: #50575e;
+	font-weight: 400;
+	margin-left: 8px;
+	font-size: 12px;
+}
+
+.rpk-row__body {
+	padding: 10px;
+	background: #fff;
+}
+
+.rpk-row__fields {
+	margin: 0 !important;
+}
+
+/* ==========================================================================
+   Row Layout (Inline horizontal)
+   ========================================================================== */
+
+.rpk-repeater--row .rpk-rows-list {
+	padding: 10px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.rpk-row--row {
+	border: 1px solid #c3c4c7;
+	background: #fff;
+	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+}
+
+.rpk-row--row .rpk-row__fields.acf-fields.-left > .acf-field {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	padding: 10px 12px;
+}
+
+.rpk-row--row .rpk-row__fields.acf-fields.-left > .acf-field > .acf-label {
+	width: 22%;
+	min-width: 120px;
+	flex-shrink: 0;
+	margin: 0;
+	padding-top: 4px;
+}
+
+.rpk-row--row .rpk-row__fields.acf-fields.-left > .acf-field > .acf-input {
+	flex: 1;
+	min-width: 0;
+}
+
+/* ==========================================================================
+   Action Buttons
+   ========================================================================== */
+
+.rpk-row__actions {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.rpk-btn-action {
+	background: none;
+	border: 1px solid transparent;
+	border-radius: 3px;
+	cursor: pointer;
+	padding: 2px 4px;
+	color: #3c434a;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 26px;
+	min-height: 26px;
+}
+
+.rpk-btn-action:hover {
+	background: #f0f0f1;
+	border-color: #8c8f94;
+	color: #1d2327;
+}
+
+.rpk-btn-action:focus {
+	background: #f0f0f1;
+	border-color: #2271b1;
+	color: #135e96;
+	outline: 2px solid #2271b1;
+	outline-offset: 1px;
+	box-shadow: 0 0 0 1px #2271b1;
+}
+
+.rpk-action-delete {
+	color: #b32d2e;
+}
+
+.rpk-action-delete:hover,
+.rpk-action-delete:focus {
+	color: #b32d2e !important;
+	border-color: #b32d2e !important;
+	background: #fcf0f1 !important;
+}
+
+/* ==========================================================================
+   Footer & Counter
+   ========================================================================== */
+
+.rpk-empty-state {
+	padding: 24px 16px;
+	text-align: center;
+	background: #fafafa;
+	border-top: 1px solid #f0f0f1;
+}
+
+.rpk-empty-state__msg {
+	margin: 0;
+	color: #50575e;
+	font-style: italic;
+}
+
+.rpk-footer {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 10px 12px;
+	background: #f6f7f7;
+	border-top: 1px solid #dcdcde;
+}
+
+.rpk-action-add {
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center;
+	gap: 5px;
+	line-height: 1.4 !important;
+}
+
+.rpk-action-add .dashicons {
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+	line-height: 16px !important;
+	margin: 0 !important;
+	vertical-align: middle;
+}
+
+.rpk-row-counter {
+	font-size: 12px;
+	color: #3c434a;
+	font-weight: 500;
+}
+
+/* ==========================================================================
+   Subfield Builder (ACF Field Group Settings Screen)
+   ========================================================================== */
+
+.acf-field-settings .rpk-subfields-setting {
+	width: 100% !important;
+	max-width: 100% !important;
+	flex-basis: 100% !important;
+	box-sizing: border-box;
+}
+
+.acf-field-settings .rpk-subfields-setting > .acf-input {
+	width: 100% !important;
+	max-width: 100% !important;
+	box-sizing: border-box;
+}
+
+.rpk-subfields-table-wrap {
+	margin-top: 6px;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	background: #fff;
+	overflow: hidden;
+	box-sizing: border-box;
+}
+
+.rpk-subfields-table {
+	border: none !important;
+	box-shadow: none !important;
+	margin: 0 !important;
+	width: 100% !important;
+	table-layout: fixed;
+	border-collapse: collapse;
+}
+
+.rpk-subfields-table th,
+.rpk-subfields-table td {
+	box-sizing: border-box;
+	padding: 8px 10px;
+	vertical-align: middle;
+}
+
+.rpk-subfields-table th {
+	font-size: 12px;
+	font-weight: 600;
+	color: #1d2327;
+	background: #f6f7f7;
+	border-bottom: 1px solid #dcdcde;
+	text-align: left;
+}
+
+.rpk-subfields-table .rpk-col-handle {
+	width: 54px;
+	text-align: center;
+}
+
+.rpk-subfields-table td.rpk-col-handle {
+	cursor: move;
+	color: #50575e;
+	user-select: none;
+}
+
+.rpk-subfields-table td.rpk-col-handle .dashicons {
+	vertical-align: middle;
+	margin-right: 2px;
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+}
+
+.rpk-subfields-table .rpk-sf-order {
+	font-size: 12px;
+	font-weight: 600;
+	color: #3c434a;
+}
+
+.rpk-subfields-table .rpk-col-label {
+	width: 27%;
+}
+
+.rpk-subfields-table .rpk-col-name {
+	width: 23%;
+}
+
+.rpk-subfields-table .rpk-col-type {
+	width: 23%;
+}
+
+.rpk-subfields-table .rpk-col-required {
+	width: 74px;
+	text-align: center;
+}
+
+.rpk-subfields-table .rpk-col-actions {
+	width: 120px;
+	text-align: center;
+	padding-right: 12px;
+}
+
+.rpk-subfield-row td {
+	border-bottom: 1px solid #f0f0f1;
+	background: #fff;
+}
+
+.rpk-subfield-row:hover td {
+	background: #fbfbfb;
+}
+
+.rpk-subfield-row.ui-sortable-helper {
+	display: table;
+	background: #f0f6fc;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+}
+
+.rpk-subfield-row input[type="text"],
+.rpk-subfield-row select {
+	width: 100% !important;
+	min-width: 0 !important;
+	max-width: 100% !important;
+	box-sizing: border-box;
+	margin: 0;
+}
+
+.rpk-sf-actions {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	width: 100%;
+}
+
+.rpk-toggle-subfield-options[aria-expanded="true"] {
+	background: #e5f0fa;
+	border-color: #2271b1;
+	color: #135e96;
+}
+
+.rpk-subfield-options-row > td.rpk-sf-options-cell {
+	background: #f9f9fa;
+	border-bottom: 1px solid #dcdcde;
+	padding: 12px 14px;
+}
+
+.rpk-sf-options-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+}
+
+.rpk-sf-opt {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.rpk-sf-opt--full {
+	grid-column: 1 / -1;
+}
+
+.rpk-sf-opt > label {
+	font-size: 12px;
+	font-weight: 600;
+	color: #2c3338;
+}
+
+.rpk-sf-opt input[type="text"],
+.rpk-sf-opt input[type="number"],
+.rpk-sf-opt select,
+.rpk-sf-opt textarea {
+	width: 100% !important;
+	max-width: 100% !important;
+	box-sizing: border-box;
+}
+
+.rpk-sf-opt-inline {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 8px;
+}
+
+.rpk-sf-opt--select-flags {
+	flex-direction: row;
+	align-items: center;
+	gap: 16px;
+	padding-top: 18px;
+}
+
+.rpk-sf-opt-check {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-weight: 500 !important;
+	cursor: pointer;
+}
+
+.rpk-subfields-empty {
+	padding: 18px 14px;
+	text-align: center;
+	background: #fafafa;
+	border-bottom: 1px solid #f0f0f1;
+}
+
+.rpk-subfields-empty p {
+	margin: 0;
+	color: #50575e;
+	font-style: italic;
+}
+
+.rpk-subfields-footer {
+	padding: 10px 12px;
+	background: #f6f7f7;
+	border-top: 1px solid #dcdcde;
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+}
+
+.rpk-subfields-footer .rpk-add-subfield {
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center;
+	gap: 5px;
+	line-height: 1.4 !important;
+	min-height: 32px;
+	padding: 4px 12px !important;
+}
+
+.rpk-subfields-footer .rpk-add-subfield .dashicons {
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+	line-height: 16px !important;
+	margin: 0 !important;
+	vertical-align: middle;
+}
+
+/* ==========================================================================
+   Responsive (Mobile & Narrow Admin < 782px)
+   ========================================================================== */
+
+@media screen and (max-width: 782px) {
+	.rpk-repeater--table .rpk-table,
+	.rpk-repeater--table .rpk-table thead,
+	.rpk-repeater--table .rpk-table tbody,
+	.rpk-repeater--table .rpk-table tr,
+	.rpk-repeater--table .rpk-table th,
+	.rpk-repeater--table .rpk-table td {
+		display: block;
+		width: 100% !important;
+		box-sizing: border-box;
+	}
+
+	.rpk-repeater--table .rpk-table thead {
+		display: none;
+	}
+
+	.rpk-repeater--table .rpk-row {
+		border: 1px solid #c3c4c7;
+		margin-bottom: 12px;
+		background: #fff;
+	}
+
+	.rpk-table td {
+		border-right: none;
+		border-bottom: 1px solid #f0f0f1;
+		padding: 8px 12px;
+	}
+
+	.rpk-table td::before {
+		content: attr(data-name);
+		display: block;
+		font-weight: 600;
+		font-size: 11px;
+		text-transform: uppercase;
+		color: #50575e;
+		margin-bottom: 4px;
+	}
+
+	.rpk-table__col-order::before {
+		content: "Row #";
+	}
+
+	.rpk-table__col-actions::before {
+		content: "Actions";
+	}
+
+	.rpk-btn-action {
+		min-width: 34px;
+		min-height: 34px;
+	}
+}
+
+/* ==========================================================================
+   Reduced Motion
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+	.rpk-row__toggle-icon,
+	.rpk-btn-action {
+		transition: none !important;
+	}
+}

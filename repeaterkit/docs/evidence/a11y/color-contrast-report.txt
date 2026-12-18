@@ -1,0 +1,5 @@
+Add Row Button Text: rgb(255, 255, 255) on rgb(56, 88, 233) => Contrast Ratio 5.61:1 [PASS (WCAG AA)]
+Delete Row Action Icon: rgb(214, 54, 56) on rgb(255, 255, 255) => Contrast Ratio 4.73:1 [PASS (WCAG AA)]
+Move Up Action Icon: rgb(60, 67, 74) on rgb(255, 255, 255) => Contrast Ratio 10.03:1 [PASS (WCAG AA)]
+Row Counter Text: rgb(60, 67, 74) on rgb(246, 247, 247) => Contrast Ratio 9.34:1 [PASS (WCAG AA)]
+Table Header Cell Text: rgb(44, 51, 56) on rgb(240, 240, 241) => Contrast Ratio 11.26:1 [PASS (WCAG AA)]

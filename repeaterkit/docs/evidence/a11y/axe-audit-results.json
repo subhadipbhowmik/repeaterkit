@@ -1,0 +1,38 @@
+{
+  "state2_table_layout": {
+    "violations": [],
+    "passesCount": 19,
+    "incompleteCount": 0,
+    "inapplicableCount": 44
+  },
+  "state1_empty_state": {
+    "violations": [],
+    "passesCount": 12,
+    "incompleteCount": 1,
+    "inapplicableCount": 50
+  },
+  "state5_active_controls": {
+    "violations": [],
+    "passesCount": 19,
+    "incompleteCount": 1,
+    "inapplicableCount": 44
+  },
+  "state6_subfield_builder": {
+    "violations": [],
+    "passesCount": 16,
+    "incompleteCount": 1,
+    "inapplicableCount": 47
+  },
+  "state3_block_layout": {
+    "violations": [],
+    "passesCount": 16,
+    "incompleteCount": 0,
+    "inapplicableCount": 47
+  },
+  "state4_collapsed_rows": {
+    "violations": [],
+    "passesCount": 14,
+    "incompleteCount": 0,
+    "inapplicableCount": 49
+  }
+}

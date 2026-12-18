@@ -1,0 +1,27 @@
+﻿Installing...
+Running as single site... To run multisite, use -c tests/phpunit/multisite.xml
+Not running ajax tests. To execute these, use --group ajax.
+Not running ms-files tests. To execute these, use --group ms-files.
+Not running external-http tests. To execute these, use --group external-http.
+=== MAX_INPUT_VARS TRUNCATION & RESILIENCE AUDIT ===
+
+Current PHP max_input_vars: 1000
+
+--- PART 1: STANDARD SUBMISSION (WITHOUT JSON PROTECTION) ---
+Target rows: 200
+Inputs per row: 7
+Total estimated form variables: 1400
+PHP Max Input Vars Limit: 1000
+Rows preserved by PHP parser: 142
+Rows silently truncated by PHP: 58
+RESULT BEFORE: Truncation occurs! 58 rows are silently discarded when submitting via standard key-value inputs.
+
+--- PART 2: REPEATERKIT SINGLE-JSON SUBMISSION MODE ---
+Submitted form inputs: 1 (single payload variable '_rpk_json')
+JSON payload size: 39169 bytes
+Rows saved and verified in DB: 200 of 200
+Rows lost: 0
+First row data: Row 1 Column 1 | https://example.com/row/1
+Last row data:  Row 200 Column 1 | https://example.com/row/200
+
+RESULT AFTER: PASS! 100% data integrity verified (all 200 rows saved without truncation via single-JSON mode).

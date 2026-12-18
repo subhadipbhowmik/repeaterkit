@@ -1,0 +1,15 @@
+﻿Installing...
+Running as single site... To run multisite, use -c tests/phpunit/multisite.xml
+Not running ajax tests. To execute these, use --group ajax.
+Not running ms-files tests. To execute these, use --group ms-files.
+Not running external-http tests. To execute these, use --group external-http.
+=== ZERO OUTBOUND NETWORK CALLS AUDIT ===
+Operations executed:
+ - Schema normalization
+ - Storage saving & row sanitization
+ - Storage loading & recovery
+ - Loop manager iteration & template API rendering
+ - Asset registration
+
+Intercepted Outbound HTTP Requests: 0
+RESULT: PASS (Zero outbound network calls made; 100% telemetry-free).

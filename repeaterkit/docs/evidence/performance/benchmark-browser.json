@@ -1,0 +1,54 @@
+[
+  {
+    "tier": 10,
+    "renderedRows": 10,
+    "domNodes": 383,
+    "domContentLoadedMs": 1452,
+    "totalLoadMs": 1809,
+    "heapUsedMB": 73.05,
+    "addRowDurationMs": 102,
+    "reorderDurationMs": 194,
+    "roundtripSaveDurationMs": 3858,
+    "postSaveRows": 11,
+    "integrity": "PASS"
+  },
+  {
+    "tier": 50,
+    "renderedRows": 50,
+    "domNodes": 1823,
+    "domContentLoadedMs": 1403,
+    "totalLoadMs": 1692,
+    "heapUsedMB": 73.05,
+    "addRowDurationMs": 107,
+    "reorderDurationMs": 211,
+    "roundtripSaveDurationMs": 3102,
+    "postSaveRows": 51,
+    "integrity": "PASS"
+  },
+  {
+    "tier": 100,
+    "renderedRows": 100,
+    "domNodes": 3623,
+    "domContentLoadedMs": 1255,
+    "totalLoadMs": 1552,
+    "heapUsedMB": 73.05,
+    "addRowDurationMs": 130,
+    "reorderDurationMs": 197,
+    "roundtripSaveDurationMs": 4373,
+    "postSaveRows": 101,
+    "integrity": "PASS"
+  },
+  {
+    "tier": 200,
+    "renderedRows": 200,
+    "domNodes": 7223,
+    "domContentLoadedMs": 1731,
+    "totalLoadMs": 2352,
+    "heapUsedMB": 73.05,
+    "addRowDurationMs": 285,
+    "reorderDurationMs": 310,
+    "roundtripSaveDurationMs": 3785,
+    "postSaveRows": 201,
+    "integrity": "PASS"
+  }
+]

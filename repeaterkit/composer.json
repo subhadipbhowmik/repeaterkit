@@ -1,0 +1,32 @@
+{
+  "name": "repeaterkit/repeaterkit",
+  "description": "RepeaterKit – Repeater Fields for ACF (Advanced Custom Fields & Secure Custom Fields)",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "authors": [
+    {
+      "name": "RepeaterKit Contributors",
+      "homepage": "https://repeaterkit.org"
+    }
+  ],
+  "require": {
+    "php": ">=7.4"
+  },
+  "require-dev": {
+    "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+    "wp-coding-standards/wpcs": "^3.0",
+    "phpcompatibility/phpcompatibility-wp": "^2.1",
+    "phpunit/phpunit": "^9.6",
+    "yoast/phpunit-polyfills": "^2.0"
+  },
+  "scripts": {
+    "test": "phpunit",
+    "test:ui": "node --test tests/test-field-ui.js",
+    "lint": "phpcs --standard=phpcs.xml.dist ."
+  },
+  "config": {
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": true
+    }
+  }
+}

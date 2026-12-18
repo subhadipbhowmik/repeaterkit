@@ -1,0 +1,773 @@
+/**
+ * RepeaterKit - Frontend & Admin Field Controller
+ *
+ * Registers the ACF field model for 'repeaterkit_repeater'.
+ * Fully adheres to WCAG 2.2 AA accessibility, wp.a11y announcements,
+ * dynamic subfield initialization via acf.doAction('append'), and TinyMCE remounting.
+ *
+ * @package RepeaterKit
+ * @since   1.0.0
+ */
+
+(function ($, undefined) {
+	'use strict';
+
+	// Bail if ACF is not available.
+	if (typeof acf === 'undefined') {
+		return;
+	}
+
+	/**
+	 * RepeaterKit Field Model
+	 */
+	var RepeaterKitField = acf.Field.extend({
+		type: 'repeaterkit_repeater',
+
+		events: {
+			'click .rpk-action-add': 'onAddRow',
+			'click .rpk-action-delete': 'onDeleteRow',
+			'click .rpk-action-duplicate': 'onDuplicateRow',
+			'click .rpk-action-move-up': 'onMoveUp',
+			'click .rpk-action-move-down': 'onMoveDown',
+			'click .rpk-row__toggle': 'onToggleRow',
+			'click .rpk-action-collapse-all': 'onCollapseAll',
+			'click .rpk-action-expand-all': 'onExpandAll',
+			'click .rpk-action-export': 'onExportJSON',
+			'click .rpk-action-import': 'onImportJSON',
+			'change input, select, textarea': 'onInputChange'
+		},
+
+		$control: function () {
+			return this.$el.hasClass('rpk-repeater') ? this.$el : this.$('.rpk-repeater');
+		},
+
+		$rowsList: function () {
+			return this.$('.rpk-rows-list');
+		},
+
+		$rows: function () {
+			return this.$rowsList().children('[data-rpk-row="1"]');
+		},
+
+		$template: function () {
+			return this.$('.rpk-row-template');
+		},
+
+		$emptyState: function () {
+			return this.$('.rpk-empty-state');
+		},
+
+		$addButton: function () {
+			return this.$('.rpk-action-add');
+		},
+
+		$counter: function () {
+			return this.$('.rpk-row-counter');
+		},
+
+		/**
+		 * Field initialization on load.
+		 */
+		initialize: function () {
+			this.setupSortable();
+			this.updateRowIndexes();
+		},
+
+		/**
+		 * Configure drag and drop reordering using jQuery UI Sortable.
+		 */
+		setupSortable: function () {
+			var self = this;
+			var $list = this.$rowsList();
+
+			if ($list.hasClass('ui-sortable')) {
+				$list.sortable('destroy');
+			}
+
+			$list.sortable({
+				items: '> [data-rpk-row="1"]',
+				handle: '.rpk-row__handle, .rpk-table__col-order',
+				axis: 'y',
+				placeholder: 'rpk-sortable-placeholder',
+				tolerance: 'pointer',
+				forcePlaceholderSize: true,
+				start: function (event, ui) {
+					acf.doAction('unmount', ui.item);
+					ui.item.addClass('rpk-row--moving');
+				},
+				stop: function (event, ui) {
+					ui.item.removeClass('rpk-row--moving');
+					acf.doAction('remount', ui.item);
+					self.updateRowIndexes();
+					if (window.wp && wp.a11y) {
+						wp.a11y.speak(self.getString('rowMovedUp'));
+					}
+				}
+			});
+		},
+
+		/**
+		 * Add row event handler.
+		 */
+		onAddRow: function (e) {
+			e.preventDefault();
+			var max = parseInt(this.$control().data('max'), 10) || 0;
+			var currentCount = this.$rows().length;
+
+			if (max > 0 && currentCount >= max) {
+				if (window.wp && wp.a11y) {
+					wp.a11y.speak(this.getString('maxReached'));
+				}
+				return;
+			}
+
+			this.addRow();
+		},
+
+		/**
+		 * Insert a new blank row from template.
+		 */
+		addRow: function () {
+			var templateHtml = this.$template().html();
+			if (!templateHtml) {
+				return;
+			}
+
+			var newId = 'r_' + Math.random().toString(36).substring(2, 10);
+			var nextNum = this.$rows().length + 1;
+
+			// Replace template placeholders
+			var renderedHtml = templateHtml
+				.replace(/{row-id}/g, newId)
+				.replace(/{row-num}/g, nextNum);
+
+			var $newRow = $(renderedHtml);
+
+			// Append to list
+			this.$rowsList().append($newRow);
+
+			// Initialize ACF field instances inside the new row
+			acf.doAction('append', $newRow);
+
+			// Refresh UI state and accessible labels
+			this.updateRowIndexes();
+
+			// Focus the first operable input inside the new row
+			var $firstInput = $newRow.find('input:visible, select:visible, textarea:visible').first();
+			if ($firstInput.length) {
+				$firstInput.focus();
+			}
+
+			// Screen reader announcement
+			if (window.wp && wp.a11y) {
+				wp.a11y.speak(this.getString('rowAdded'));
+			}
+		},
+
+		/**
+		 * Delete row event handler.
+		 */
+		onDeleteRow: function (e) {
+			e.preventDefault();
+			var $row = $(e.target).closest('[data-rpk-row="1"]');
+			var min = parseInt(this.$control().data('min'), 10) || 0;
+			var currentCount = this.$rows().length;
+
+			if (min > 0 && currentCount <= min) {
+				alert(this.getString('minReached'));
+				return;
+			}
+
+			// Confirm only if row has values
+			if (this.hasRowContent($row)) {
+				if (!confirm(this.getString('deleteConfirm'))) {
+					return;
+				}
+			}
+
+			this.removeRow($row);
+		},
+
+		/**
+		 * Remove a specific row element.
+		 */
+		removeRow: function ($row) {
+			var self = this;
+			var $nextRow = $row.next('[data-rpk-row="1"]');
+			var $prevRow = $row.prev('[data-rpk-row="1"]');
+
+			acf.doAction('unmount', $row);
+
+			var animateMethod = $row.is('tr') ? 'fadeOut' : 'slideUp';
+			$row[animateMethod](150, function () {
+				$row.remove();
+				self.updateRowIndexes();
+
+				// Shift keyboard focus gracefully
+				if ($nextRow.length) {
+					$nextRow.find('.rpk-row__toggle, .rpk-action-delete').first().focus();
+				} else if ($prevRow.length) {
+					$prevRow.find('.rpk-row__toggle, .rpk-action-delete').first().focus();
+				} else {
+					self.$addButton().focus();
+				}
+
+				if (window.wp && wp.a11y) {
+					wp.a11y.speak(self.getString('rowDeleted'));
+				}
+			});
+		},
+
+		/**
+		 * Duplicate row event handler.
+		 */
+		onDuplicateRow: function (e) {
+			e.preventDefault();
+			var max = parseInt(this.$control().data('max'), 10) || 0;
+			var currentCount = this.$rows().length;
+
+			if (max > 0 && currentCount >= max) {
+				alert(this.getString('maxReached'));
+				return;
+			}
+
+			var $row = $(e.target).closest('[data-rpk-row="1"]');
+			var oldId = $row.data('id');
+			var newId = 'r_' + Math.random().toString(36).substring(2, 10);
+
+			var $clone = $row.clone();
+			$clone.attr('data-id', newId);
+			$clone.data('id', newId);
+
+			// Preserve user-selected <select> and <textarea> values across jQuery clone().
+			var $origSelects = $row.find('select');
+			$clone.find('select').each(function (i) {
+				if ($origSelects.eq(i).length) {
+					$(this).val($origSelects.eq(i).val());
+				}
+			});
+			var $origTextareas = $row.find('textarea');
+			$clone.find('textarea').each(function (i) {
+				if ($origTextareas.eq(i).length) {
+					$(this).val($origTextareas.eq(i).val());
+				}
+			});
+
+			// Replace all old ID occurrences in cloned names and attributes
+			$clone.find('[name*="' + oldId + '"]').each(function () {
+				var oldName = $(this).attr('name');
+				var newName = oldName.replace('[' + oldId + ']', '[' + newId + ']');
+				$(this).attr('name', newName);
+			});
+
+			$clone.find('[id*="' + oldId + '"]').each(function () {
+				var oldElemId = $(this).attr('id');
+				var newElemId = oldElemId.replace(oldId, newId);
+				$(this).attr('id', newElemId);
+			});
+
+			$clone.find('input[type="hidden"][name$="[_rpk_id]"]').val(newId);
+
+			$row.after($clone);
+
+			// Inform ACF of duplication
+			acf.doAction('duplicate', $row, $clone);
+			acf.doAction('append', $clone);
+
+			this.updateRowIndexes();
+
+			if (window.wp && wp.a11y) {
+				wp.a11y.speak(this.getString('rowDuplicated'));
+			}
+		},
+
+		/**
+		 * Move row up via keyboard/button.
+		 */
+		onMoveUp: function (e) {
+			e.preventDefault();
+			var $btn = $(e.currentTarget);
+			var $row = $btn.closest('[data-rpk-row="1"]');
+			var $prev = $row.prev('[data-rpk-row="1"]');
+
+			if (!$prev.length) {
+				return;
+			}
+
+			acf.doAction('unmount', $row);
+			$row.insertBefore($prev);
+			acf.doAction('remount', $row);
+
+			this.updateRowIndexes();
+			$btn.focus();
+
+			if (window.wp && wp.a11y) {
+				wp.a11y.speak(this.getString('rowMovedUp'));
+			}
+		},
+
+		/**
+		 * Move row down via keyboard/button.
+		 */
+		onMoveDown: function (e) {
+			e.preventDefault();
+			var $btn = $(e.currentTarget);
+			var $row = $btn.closest('[data-rpk-row="1"]');
+			var $next = $row.next('[data-rpk-row="1"]');
+
+			if (!$next.length) {
+				return;
+			}
+
+			acf.doAction('unmount', $row);
+			$row.insertAfter($next);
+			acf.doAction('remount', $row);
+
+			this.updateRowIndexes();
+			$btn.focus();
+
+			if (window.wp && wp.a11y) {
+				wp.a11y.speak(this.getString('rowMovedDown'));
+			}
+		},
+
+		/**
+		 * Toggle single row collapse / expand.
+		 */
+		onToggleRow: function (e) {
+			e.preventDefault();
+			var $toggle = $(e.currentTarget);
+			var $row = $toggle.closest('[data-rpk-row="1"]');
+			var isCollapsed = $row.hasClass('rpk-row--collapsed');
+
+			if (isCollapsed) {
+				$row.removeClass('rpk-row--collapsed');
+				$toggle.attr('aria-expanded', 'true');
+			} else {
+				$row.addClass('rpk-row--collapsed');
+				$toggle.attr('aria-expanded', 'false');
+			}
+		},
+
+		/**
+		 * Collapse all rows.
+		 */
+		onCollapseAll: function (e) {
+			e.preventDefault();
+			this.$rows().addClass('rpk-row--collapsed');
+			this.$rows().find('.rpk-row__toggle').attr('aria-expanded', 'false');
+			if (window.wp && wp.a11y) {
+				wp.a11y.speak(this.getString('collapsedAll'));
+			}
+		},
+
+		/**
+		 * Expand all rows.
+		 */
+		onExpandAll: function (e) {
+			e.preventDefault();
+			this.$rows().removeClass('rpk-row--collapsed');
+			this.$rows().find('.rpk-row__toggle').attr('aria-expanded', 'true');
+			if (window.wp && wp.a11y) {
+				wp.a11y.speak(this.getString('expandedAll'));
+			}
+		},
+
+		/**
+		 * Update collapsed header summaries on input change.
+		 */
+		onInputChange: function (e) {
+			var $input = $(e.target);
+			var $row = $input.closest('[data-rpk-row="1"]');
+			var summaryFieldName = this.$control().data('collapsed-field');
+
+			if (summaryFieldName) {
+				var $summaryField = $row.find('[data-name="' + summaryFieldName + '"] input, [data-name="' + summaryFieldName + '"] textarea').first();
+				if ($summaryField.length) {
+					var val = $summaryField.val();
+					var preview = val ? (val.length > 30 ? val.substring(0, 30) + '...' : val) : '';
+					$row.find('.rpk-row__summary').text(preview);
+				}
+			}
+		},
+
+		/**
+		 * Renumber row labels and update counter/state.
+		 */
+		updateRowIndexes: function () {
+			var self = this;
+			var $rows = this.$rows();
+			var count = $rows.length;
+			var max = parseInt(this.$control().data('max'), 10) || 0;
+
+			$rows.each(function (index) {
+				var orderNum = index + 1;
+				var $row = $(this);
+				$row.find('.rpk-row__order').text(orderNum);
+				$row.attr('aria-label', 'Row ' + orderNum);
+				$row.find('.rpk-action-move-up').attr('aria-label', 'Move row ' + orderNum + ' up');
+				$row.find('.rpk-action-move-down').attr('aria-label', 'Move row ' + orderNum + ' down');
+				$row.find('.rpk-action-duplicate').attr('aria-label', 'Duplicate row ' + orderNum);
+				$row.find('.rpk-action-delete').attr('aria-label', 'Remove row ' + orderNum);
+
+				// Ensure every input in table layout has an accessible label (WCAG 2.2 SC 4.1.2)
+				$row.find('.rpk-table__cell').each(function () {
+					var $cell = $(this);
+					var colName = $cell.data('name');
+					var $input = $cell.find('input:not([type="hidden"]), select, textarea');
+					if ($input.length) {
+						var $th = $cell.closest('table').find('th:eq(' + $cell.index() + ')');
+						var colLabel = $th.length ? $th.text().replace('*', '').trim() : colName;
+						var accessibleLabel = colLabel + ' (Row ' + orderNum + ')';
+						$input.attr('aria-label', accessibleLabel);
+					}
+				});
+			});
+
+			// Show or hide empty state
+			if (count === 0) {
+				this.$emptyState().show();
+			} else {
+				this.$emptyState().hide();
+			}
+
+			// Update row counter text
+			if (max > 0) {
+				this.$counter().text(count + ' of ' + max + ' rows');
+				if (count >= max) {
+					this.$addButton().attr('disabled', 'disabled');
+				} else {
+					this.$addButton().removeAttr('disabled');
+				}
+			} else {
+				this.$counter().text(count + (count === 1 ? ' row' : ' rows'));
+				this.$addButton().removeAttr('disabled');
+			}
+		},
+
+		/**
+		 * Test if a row contains any non-empty user value.
+		 */
+		hasRowContent: function ($row) {
+			var hasContent = false;
+			$row.find('input[type="text"], input[type="number"], input[type="email"], input[type="url"], textarea').each(function () {
+				if ($(this).val() && $(this).val().trim() !== '') {
+					hasContent = true;
+					return false;
+				}
+			});
+			return hasContent;
+		},
+
+		/**
+		 * Export rows as JSON (RPK-D-002).
+		 */
+		onExportJSON: function (e) {
+			e.preventDefault();
+			var self = this;
+			var fieldKey = this.$control().data('field-key');
+			var postId = $('#post_ID').val() || 0;
+
+			$.ajax({
+				url: window.repeaterkitData ? repeaterkitData.ajaxUrl : ajaxurl,
+				type: 'POST',
+				dataType: 'json',
+				data: {
+					action: 'repeaterkit_export_rows',
+					nonce: window.repeaterkitData ? repeaterkitData.nonce : '',
+					field_key: fieldKey,
+					post_id: postId
+				},
+				success: function (res) {
+					if (res.success && res.data && res.data.rows) {
+						var jsonString = JSON.stringify(res.data.rows, null, 2);
+						navigator.clipboard.writeText(jsonString).then(function () {
+							alert(self.getString('exportSuccess'));
+						}).catch(function () {
+							prompt('Copy your JSON data:', jsonString);
+						});
+					}
+				}
+			});
+		},
+
+		/**
+		 * Import rows from JSON (RPK-D-002).
+		 */
+		onImportJSON: function (e) {
+			e.preventDefault();
+			var self = this;
+			var jsonInput = prompt(this.getString('importPrompt'));
+			if (!jsonInput || !jsonInput.trim()) {
+				return;
+			}
+
+			var fieldKey = this.$control().data('field-key');
+			var postId = $('#post_ID').val() || 0;
+
+			$.ajax({
+				url: window.repeaterkitData ? repeaterkitData.ajaxUrl : ajaxurl,
+				type: 'POST',
+				dataType: 'json',
+				data: {
+					action: 'repeaterkit_import_rows',
+					nonce: window.repeaterkitData ? repeaterkitData.nonce : '',
+					field_key: fieldKey,
+					post_id: postId,
+					json_data: jsonInput
+				},
+				success: function (res) {
+					if (res.success) {
+						alert(self.getString('importSuccess'));
+						// Reload page to reflect imported rows cleanly
+						window.location.reload();
+					} else {
+						alert(res.data.message || self.getString('importError'));
+					}
+				},
+				error: function () {
+					alert(self.getString('importError'));
+				}
+			});
+		},
+
+		/**
+		 * Helper to get localized translation string.
+		 */
+		getString: function (key) {
+			if (window.repeaterkitData && repeaterkitData.strings && repeaterkitData.strings[key]) {
+				return repeaterkitData.strings[key];
+			}
+			return key;
+		}
+	});
+
+	// Register field model with ACF
+	acf.registerFieldType(RepeaterKitField);
+
+	/**
+	 * Subfield Builder Controller (for ACF Field Group Editor)
+	 */
+	function reindexSubfields($wrap) {
+		var $list = $wrap.find('.rpk-subfields-list');
+		var $rows = $list.children('.rpk-subfield-row');
+
+		$rows.each(function (idx) {
+			var $row = $(this);
+			var $optRow = $row.next('.rpk-subfield-options-row');
+
+			$row.attr('data-index', idx);
+			$row.find('.rpk-sf-order').text(idx + 1);
+
+			$row.find('[name*="[sub_fields]"]').each(function () {
+				var name = $(this).attr('name');
+				$(this).attr('name', name.replace(/\[sub_fields\]\[[^\]]+\]/, '[sub_fields][' + idx + ']'));
+			});
+
+			if ($optRow.length) {
+				$optRow.attr('data-index', idx);
+				$optRow.find('[name*="[sub_fields]"]').each(function () {
+					var name = $(this).attr('name');
+					$(this).attr('name', name.replace(/\[sub_fields\]\[[^\]]+\]/, '[sub_fields][' + idx + ']'));
+				});
+			}
+		});
+
+		$wrap.find('.rpk-subfields-empty').toggle($rows.length === 0);
+		syncCollapsedChoices($wrap);
+	}
+
+	function syncCollapsedChoices($wrap) {
+		var $settings = $wrap.closest('.acf-field-settings');
+		var $collapsedSelect = $settings.find('select[name$="[collapsed]"]');
+		if (!$collapsedSelect.length) {
+			return;
+		}
+
+		var currentVal = $collapsedSelect.val();
+		var firstOptText = $collapsedSelect.find('option:first').text() || 'Default (None)';
+		$collapsedSelect.empty().append($('<option>', { value: '', text: firstOptText }));
+
+		$wrap.find('.rpk-subfields-list > .rpk-subfield-row').each(function () {
+			var sfName = $(this).find('.rpk-sf-name').val().trim();
+			var sfLabel = $(this).find('.rpk-sf-label').val().trim() || sfName;
+			if (sfName) {
+				$collapsedSelect.append($('<option>', { value: sfName, text: sfLabel }));
+			}
+		});
+
+		if (currentVal && $collapsedSelect.find('option[value="' + currentVal + '"]').length) {
+			$collapsedSelect.val(currentVal);
+		}
+	}
+
+	function updateSubfieldOptionVisibility($row, type) {
+		var $optRow = $row.next('.rpk-subfield-options-row');
+		if (!$optRow.length) {
+			return;
+		}
+
+		var isChoice = ['select', 'checkbox', 'radio', 'button_group'].indexOf(type) !== -1;
+		var isNumber = ['number', 'range'].indexOf(type) !== -1;
+		var isMedia = ['image', 'file'].indexOf(type) !== -1;
+		var isText = ['text', 'textarea', 'number', 'email', 'url', 'password'].indexOf(type) !== -1;
+
+		$optRow.find('.rpk-sf-opt--choices').toggle(isChoice);
+		$optRow.find('.rpk-sf-opt--select-flags').toggle(type === 'select');
+		$optRow.find('.rpk-sf-opt--number-bounds').toggle(isNumber);
+		$optRow.find('.rpk-sf-opt--return-format').toggle(isMedia);
+		$optRow.find('.rpk-sf-opt--placeholder').toggle(isText);
+
+		if (isChoice && !$optRow.find('.rpk-sf-opt-choices').val().trim()) {
+			$optRow.show();
+			$row.find('.rpk-toggle-subfield-options').attr('aria-expanded', 'true');
+		}
+	}
+
+	function initSubfieldsSortable($container) {
+		var $lists = ($container && $container.length)
+			? $container.find('.rpk-subfields-list')
+			: $('.rpk-subfields-list');
+
+		$lists.each(function () {
+			var $list = $(this);
+			if ($list.hasClass('ui-sortable')) {
+				return;
+			}
+			$list.sortable({
+				items: '> .rpk-subfield-row',
+				handle: '.rpk-col-handle',
+				axis: 'y',
+				tolerance: 'pointer',
+				start: function (e, ui) {
+					// Detach paired options row temporarily so it moves cleanly with its parent row
+					var $optRow = ui.item.next('.rpk-subfield-options-row');
+					if ($optRow.length) {
+						$optRow.hide();
+						ui.item.data('rpkOptRow', $optRow.detach());
+					}
+					ui.item.find('.rpk-toggle-subfield-options').attr('aria-expanded', 'false');
+				},
+				stop: function (e, ui) {
+					var $optRow = ui.item.data('rpkOptRow');
+					if ($optRow && $optRow.length) {
+						ui.item.after($optRow);
+						ui.item.removeData('rpkOptRow');
+					}
+					reindexSubfields($list.closest('.rpk-subfields-setting'));
+				}
+			});
+		});
+	}
+
+	$(document).ready(function () {
+		initSubfieldsSortable();
+	});
+
+	acf.addAction('append', function ($el) {
+		initSubfieldsSortable($el);
+	});
+
+	$(document).on('mouseenter', '.rpk-subfields-list', function () {
+		if (!$(this).hasClass('ui-sortable')) {
+			initSubfieldsSortable($(this).closest('.rpk-subfields-setting'));
+		}
+	});
+
+	$(document).on('click', '.rpk-add-subfield', function (e) {
+		e.preventDefault();
+		var $wrap = $(this).closest('.rpk-subfields-setting');
+		var $list = $wrap.find('.rpk-subfields-list');
+		var $template = $wrap.find('.rpk-subfield-template');
+		var nextIdx = $list.children('.rpk-subfield-row').length;
+		var randId = Math.random().toString(36).substring(2, 8);
+
+		var html = $template.html()
+			.replace(/{index}/g, nextIdx)
+			.replace(/{id}/g, randId);
+
+		var $inserted = $(html);
+		$list.append($inserted);
+		reindexSubfields($wrap);
+		initSubfieldsSortable($wrap);
+
+		$inserted.filter('.rpk-subfield-row').find('.rpk-sf-label').focus();
+	});
+
+	$(document).on('click', '.rpk-duplicate-subfield', function (e) {
+		e.preventDefault();
+		var $wrap = $(this).closest('.rpk-subfields-setting');
+		var $row = $(this).closest('.rpk-subfield-row');
+		var $optRow = $row.next('.rpk-subfield-options-row');
+		var randId = Math.random().toString(36).substring(2, 8);
+
+		var $rowClone = $row.clone();
+		$rowClone.find('.rpk-sf-key').val('field_rpk_' + randId);
+		$rowClone.find('.rpk-sf-type').val($row.find('.rpk-sf-type').val());
+		var origName = $rowClone.find('.rpk-sf-name').val();
+		if (origName) {
+			$rowClone.find('.rpk-sf-name').val(origName + '_copy').data('manual', true);
+		}
+
+		var $optClone = $optRow.length ? $optRow.clone() : $();
+		if ($optClone.length) {
+			$optClone.find('textarea').val($optRow.find('textarea').val());
+			$optClone.find('select').val($optRow.find('select').val());
+		}
+
+		var $anchor = $optRow.length ? $optRow : $row;
+		$anchor.after($optClone).after($rowClone);
+		reindexSubfields($wrap);
+	});
+
+	$(document).on('click', '.rpk-delete-subfield', function (e) {
+		e.preventDefault();
+		var $wrap = $(this).closest('.rpk-subfields-setting');
+		var $row = $(this).closest('.rpk-subfield-row');
+		var $optRow = $row.next('.rpk-subfield-options-row');
+		if ($optRow.length) {
+			$optRow.remove();
+		}
+		$row.remove();
+		reindexSubfields($wrap);
+	});
+
+	$(document).on('click', '.rpk-toggle-subfield-options', function (e) {
+		e.preventDefault();
+		var $btn = $(this);
+		var $row = $btn.closest('.rpk-subfield-row');
+		var $optRow = $row.next('.rpk-subfield-options-row');
+		if ($optRow.length) {
+			var isVisible = $optRow.is(':visible');
+			$optRow.toggle(!isVisible);
+			$btn.attr('aria-expanded', isVisible ? 'false' : 'true');
+		}
+	});
+
+	$(document).on('change', '.rpk-sf-type', function () {
+		var $row = $(this).closest('.rpk-subfield-row');
+		var type = $(this).val();
+		$row.attr('data-type', type);
+		updateSubfieldOptionVisibility($row, type);
+	});
+
+	// Auto-slugify subfield label into subfield name
+	$(document).on('input', '.rpk-sf-label', function () {
+		var $row = $(this).closest('.rpk-subfield-row');
+		var $name = $row.find('.rpk-sf-name');
+		if (typeof $name.data('auto') === 'undefined') {
+			$name.data('auto', !$name.val().trim());
+		}
+		if ($name.data('auto')) {
+			var slug = $(this).val().toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '');
+			$name.val(slug);
+		}
+		syncCollapsedChoices($row.closest('.rpk-subfields-setting'));
+	});
+
+	$(document).on('input', '.rpk-sf-name', function () {
+		$(this).data('auto', false);
+		syncCollapsedChoices($(this).closest('.rpk-subfields-setting'));
+	});
+
+})(jQuery);
