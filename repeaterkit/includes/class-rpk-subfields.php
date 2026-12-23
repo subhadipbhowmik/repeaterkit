@@ -30,31 +30,72 @@ class Subfields {
 	 */
 	public static function get_supported_types(): array {
 		$types = array(
-			// P0 types.
+			// Basic.
 			'text'             => __( 'Text', 'repeaterkit' ),
 			'textarea'         => __( 'Text Area', 'repeaterkit' ),
 			'number'           => __( 'Number', 'repeaterkit' ),
+			'range'            => __( 'Range', 'repeaterkit' ),
 			'email'            => __( 'Email', 'repeaterkit' ),
 			'url'              => __( 'URL', 'repeaterkit' ),
 			'password'         => __( 'Password', 'repeaterkit' ),
-			'true_false'       => __( 'True / False', 'repeaterkit' ),
+			// Content.
+			'image'            => __( 'Image', 'repeaterkit' ),
+			'file'             => __( 'File', 'repeaterkit' ),
+			'wysiwyg'          => __( 'WYSIWYG Editor', 'repeaterkit' ),
+			'oembed'           => __( 'oEmbed', 'repeaterkit' ),
+			// Choice.
 			'select'           => __( 'Select', 'repeaterkit' ),
 			'checkbox'         => __( 'Checkbox', 'repeaterkit' ),
 			'radio'            => __( 'Radio Button', 'repeaterkit' ),
-			'color_picker'     => __( 'Color Picker', 'repeaterkit' ),
-			'date_picker'      => __( 'Date Picker', 'repeaterkit' ),
-			'image'            => __( 'Image', 'repeaterkit' ),
-			'file'             => __( 'File', 'repeaterkit' ),
-			// P1 types.
-			'wysiwyg'          => __( 'WYSIWYG Editor', 'repeaterkit' ),
-			'time_picker'      => __( 'Time Picker', 'repeaterkit' ),
-			'date_time_picker' => __( 'Date Time Picker', 'repeaterkit' ),
-			'range'            => __( 'Range', 'repeaterkit' ),
 			'button_group'     => __( 'Button Group', 'repeaterkit' ),
-			'oembed'           => __( 'oEmbed', 'repeaterkit' ),
+			'true_false'       => __( 'True / False', 'repeaterkit' ),
+			// Advanced.
+			'date_picker'      => __( 'Date Picker', 'repeaterkit' ),
+			'date_time_picker' => __( 'Date Time Picker', 'repeaterkit' ),
+			'time_picker'      => __( 'Time Picker', 'repeaterkit' ),
+			'color_picker'     => __( 'Color Picker', 'repeaterkit' ),
 		);
 
 		return (array) apply_filters( 'repeaterkit/supported_subfield_types', $types );
+	}
+
+	/**
+	 * Retrieve supported subfield types grouped by ACF category for optgroup rendering.
+	 *
+	 * @return array<string, array<string, string>>
+	 */
+	public static function get_grouped_types(): array {
+		$all = self::get_supported_types();
+
+		$groups = array(
+			__( 'Basic', 'repeaterkit' )    => array( 'text', 'textarea', 'number', 'range', 'email', 'url', 'password' ),
+			__( 'Content', 'repeaterkit' )  => array( 'image', 'file', 'wysiwyg', 'oembed' ),
+			__( 'Choice', 'repeaterkit' )   => array( 'select', 'checkbox', 'radio', 'button_group', 'true_false' ),
+			__( 'Advanced', 'repeaterkit' ) => array( 'date_picker', 'date_time_picker', 'time_picker', 'color_picker' ),
+		);
+
+		$grouped  = array();
+		$assigned = array();
+		foreach ( $groups as $group_label => $slugs ) {
+			$items = array();
+			foreach ( $slugs as $slug ) {
+				if ( isset( $all[ $slug ] ) ) {
+					$items[ $slug ]    = $all[ $slug ];
+					$assigned[ $slug ] = true;
+				}
+			}
+			if ( ! empty( $items ) ) {
+				$grouped[ $group_label ] = $items;
+			}
+		}
+
+		// Preserve any custom types added via filter.
+		$custom = array_diff_key( $all, $assigned );
+		if ( ! empty( $custom ) ) {
+			$grouped[ __( 'Custom', 'repeaterkit' ) ] = $custom;
+		}
+
+		return $grouped;
 	}
 
 	/**

@@ -231,8 +231,8 @@ if ( ! class_exists( 'RepeaterKit_Field' ) && class_exists( 'acf_field' ) ) :
 		 * @return void
 		 */
 		protected function render_subfields_builder_setting( array $field ): void {
-			$field           = Schema::normalize_field( $field );
-			$supported_types = Subfields::get_supported_types();
+			$field         = Schema::normalize_field( $field );
+			$grouped_types = Subfields::get_grouped_types();
 
 			echo '<div class="acf-field acf-field-setting-subfields rpk-subfields-setting" data-name="sub_fields" data-setting="repeaterkit_repeater">';
 			echo '<div class="acf-label"><label>' . esc_html__( 'Sub Fields', 'repeaterkit' ) . '</label>';
@@ -254,7 +254,7 @@ if ( ! class_exists( 'RepeaterKit_Field' ) && class_exists( 'acf_field' ) ) :
 			$index = 0;
 			if ( ! empty( $field['sub_fields'] ) ) {
 				foreach ( $field['sub_fields'] as $sf ) {
-					$this->render_subfield_setting_row( $sf, $index, $field['prefix'] ?? 'acf_fields', $supported_types );
+					$this->render_subfield_setting_row( $sf, $index, $field['prefix'] ?? 'acf_fields', $grouped_types );
 					++$index;
 				}
 			}
@@ -294,22 +294,22 @@ if ( ! class_exists( 'RepeaterKit_Field' ) && class_exists( 'acf_field' ) ) :
 				'type'     => 'text',
 				'required' => 0,
 			);
-			$this->render_subfield_setting_row( $blank_sf, '{index}', $field['prefix'] ?? 'acf_fields', $supported_types );
+			$this->render_subfield_setting_row( $blank_sf, '{index}', $field['prefix'] ?? 'acf_fields', $grouped_types );
 			echo '</template>';
 
 			echo '</div></div>';
 		}
 
 		/**
-		 * Helper to render one row (plus collapsible options drawer) in the subfield settings table.
+		 * Helper to render one row (plus collapsible ACF-accurate options drawer) in the subfield settings table.
 		 *
-		 * @param array      $sf              Subfield configuration.
-		 * @param int|string $index           Row index.
-		 * @param string     $prefix          Field name prefix.
-		 * @param array      $supported_types Supported field types.
+		 * @param array      $sf            Subfield configuration.
+		 * @param int|string $index         Row index.
+		 * @param string     $prefix        Field name prefix.
+		 * @param array      $grouped_types Grouped field types (category => slug => label).
 		 * @return void
 		 */
-		protected function render_subfield_setting_row( array $sf, $index, string $prefix, array $supported_types ): void {
+		protected function render_subfield_setting_row( array $sf, $index, string $prefix, array $grouped_types ): void {
 			$row_prefix   = "{$prefix}[sub_fields][{$index}]";
 			$current_type = $sf['type'] ?? 'text';
 			$row_num      = is_numeric( $index ) ? ( (int) $index + 1 ) : '#';
@@ -340,11 +340,19 @@ if ( ! class_exists( 'RepeaterKit_Field' ) && class_exists( 'acf_field' ) ) :
 			echo '<input type="text" name="' . esc_attr( $row_prefix ) . '[name]" value="' . esc_attr( $sf['name'] ?? '' ) . '" class="rpk-sf-name" placeholder="' . esc_attr__( 'e.g. question', 'repeaterkit' ) . '" aria-label="' . esc_attr__( 'Subfield Name', 'repeaterkit' ) . '" />';
 			echo '</td>';
 
-			// Type.
+			// Type (grouped with optgroups matching ACF).
 			echo '<td class="rpk-col-type">';
 			echo '<select name="' . esc_attr( $row_prefix ) . '[type]" class="rpk-sf-type" aria-label="' . esc_attr__( 'Subfield Type', 'repeaterkit' ) . '">';
-			foreach ( $supported_types as $type_slug => $type_label ) {
-				echo '<option value="' . esc_attr( $type_slug ) . '" ' . selected( $current_type, $type_slug, false ) . '>' . esc_html( $type_label ) . '</option>';
+			foreach ( $grouped_types as $group_label => $group_items ) {
+				if ( is_array( $group_items ) ) {
+					echo '<optgroup label="' . esc_attr( (string) $group_label ) . '">';
+					foreach ( $group_items as $type_slug => $type_label ) {
+						echo '<option value="' . esc_attr( $type_slug ) . '" ' . selected( $current_type, $type_slug, false ) . '>' . esc_html( $type_label ) . '</option>';
+					}
+					echo '</optgroup>';
+				} else {
+					echo '<option value="' . esc_attr( (string) $group_label ) . '" ' . selected( $current_type, (string) $group_label, false ) . '>' . esc_html( (string) $group_items ) . '</option>';
+				}
 			}
 			echo '</select>';
 			echo '</td>';
@@ -365,44 +373,101 @@ if ( ! class_exists( 'RepeaterKit_Field' ) && class_exists( 'acf_field' ) ) :
 
 			echo '</tr>';
 
-			// Collapsible Subfield Options Drawer.
-			$is_choice_type = in_array( $current_type, array( 'select', 'checkbox', 'radio', 'button_group' ), true );
-			$is_number_type = in_array( $current_type, array( 'number', 'range' ), true );
-			$is_media_type  = in_array( $current_type, array( 'image', 'file' ), true );
-			$is_text_type   = in_array( $current_type, array( 'text', 'textarea', 'number', 'email', 'url', 'password' ), true );
+			// Visibility flags matching exact ACF Free per-type settings.
+			$has_default     = in_array( $current_type, array( 'text', 'textarea', 'number', 'range', 'email', 'url', 'select', 'checkbox', 'radio', 'button_group', 'wysiwyg', 'color_picker' ), true );
+			$has_placeholder = in_array( $current_type, array( 'text', 'textarea', 'number', 'email', 'url', 'password' ), true );
+			$has_maxlength   = in_array( $current_type, array( 'text', 'textarea' ), true );
+			$has_textarea    = ( 'textarea' === $current_type );
+			$has_number      = in_array( $current_type, array( 'number', 'range' ), true );
+			$has_choices     = in_array( $current_type, array( 'select', 'checkbox', 'radio', 'button_group' ), true );
+			$has_choice_fmt  = in_array( $current_type, array( 'select', 'checkbox', 'radio', 'button_group' ), true );
+			$has_choice_lay  = in_array( $current_type, array( 'checkbox', 'radio', 'button_group' ), true );
+			$has_media       = in_array( $current_type, array( 'image', 'file' ), true );
+			$has_image       = ( 'image' === $current_type );
+			$has_wysiwyg     = ( 'wysiwyg' === $current_type );
+			$has_oembed      = ( 'oembed' === $current_type );
+			$has_true_false  = ( 'true_false' === $current_type );
+			$has_picker_fmt  = in_array( $current_type, array( 'date_picker', 'date_time_picker', 'time_picker' ), true );
+			$has_week_start  = in_array( $current_type, array( 'date_picker', 'date_time_picker' ), true );
+			$has_color       = ( 'color_picker' === $current_type );
 
 			echo '<tr class="rpk-subfield-options-row" data-index="' . esc_attr( (string) $index ) . '" style="display: none;">';
 			echo '<td colspan="6" class="rpk-sf-options-cell">';
 			echo '<div class="rpk-sf-options-grid">';
 
-			// Instructions.
+			// Instructions (applicable to all field types).
 			echo '<div class="rpk-sf-opt">';
 			echo '<label>' . esc_html__( 'Instructions', 'repeaterkit' ) . '</label>';
 			echo '<input type="text" name="' . esc_attr( $row_prefix ) . '[instructions]" value="' . esc_attr( $sf['instructions'] ?? '' ) . '" class="rpk-sf-opt-instructions" placeholder="' . esc_attr__( 'Helpful note for editors...', 'repeaterkit' ) . '" />';
 			echo '</div>';
 
-			// Default Value.
-			echo '<div class="rpk-sf-opt">';
+			// Default Value (only for types that actually have a default value in ACF).
+			echo '<div class="rpk-sf-opt rpk-sf-opt--default" style="' . ( $has_default ? '' : 'display:none;' ) . '">';
 			echo '<label>' . esc_html__( 'Default Value', 'repeaterkit' ) . '</label>';
 			echo '<input type="text" name="' . esc_attr( $row_prefix ) . '[default_value]" value="' . esc_attr( (string) ( $sf['default_value'] ?? '' ) ) . '" class="rpk-sf-opt-default" />';
 			echo '</div>';
 
-			// Placeholder (for text-like fields).
-			echo '<div class="rpk-sf-opt rpk-sf-opt--placeholder" style="' . ( $is_text_type ? '' : 'display:none;' ) . '">';
+			// Placeholder (text, textarea, number, email, url, password).
+			echo '<div class="rpk-sf-opt rpk-sf-opt--placeholder" style="' . ( $has_placeholder ? '' : 'display:none;' ) . '">';
 			echo '<label>' . esc_html__( 'Placeholder Text', 'repeaterkit' ) . '</label>';
 			echo '<input type="text" name="' . esc_attr( $row_prefix ) . '[placeholder]" value="' . esc_attr( (string) ( $sf['placeholder'] ?? '' ) ) . '" class="rpk-sf-opt-placeholder" />';
 			echo '</div>';
 
-			// Column Width (%).
-			echo '<div class="rpk-sf-opt">';
-			echo '<label>' . esc_html__( 'Column Width (%)', 'repeaterkit' ) . '</label>';
-			echo '<input type="number" min="0" max="100" step="1" name="' . esc_attr( $row_prefix ) . '[wrapper][width]" value="' . esc_attr( (string) ( $sf['wrapper']['width'] ?? '' ) ) . '" class="rpk-sf-opt-width" placeholder="' . esc_attr__( 'Auto', 'repeaterkit' ) . '" />';
+			// Character Limit (text, textarea).
+			echo '<div class="rpk-sf-opt rpk-sf-opt--maxlength" style="' . ( $has_maxlength ? '' : 'display:none;' ) . '">';
+			echo '<label>' . esc_html__( 'Character Limit', 'repeaterkit' ) . '</label>';
+			echo '<input type="number" min="0" step="1" name="' . esc_attr( $row_prefix ) . '[maxlength]" value="' . esc_attr( (string) ( $sf['maxlength'] ?? '' ) ) . '" placeholder="' . esc_attr__( 'Leave blank for no limit', 'repeaterkit' ) . '" />';
 			echo '</div>';
 
-			// Choices (for select, checkbox, radio, button_group).
-			echo '<div class="rpk-sf-opt rpk-sf-opt--full rpk-sf-opt--choices" style="' . ( $is_choice_type ? '' : 'display:none;' ) . '">';
+			// Textarea Rows & New Lines.
+			$ta_new_lines = $sf['new_lines'] ?? 'wpautop';
+			echo '<div class="rpk-sf-opt rpk-sf-opt--textarea" style="' . ( $has_textarea ? '' : 'display:none;' ) . '">';
+			echo '<label>' . esc_html__( 'Rows & New Lines', 'repeaterkit' ) . '</label>';
+			echo '<div class="rpk-sf-opt-inline-2">';
+			echo '<input type="number" min="1" max="30" name="' . esc_attr( $row_prefix ) . '[rows]" value="' . esc_attr( (string) ( $sf['rows'] ?? '4' ) ) . '" placeholder="4" />';
+			echo '<select name="' . esc_attr( $row_prefix ) . '[new_lines]">';
+			echo '<option value="wpautop" ' . selected( $ta_new_lines, 'wpautop', false ) . '>' . esc_html__( 'Automatically add paragraphs', 'repeaterkit' ) . '</option>';
+			echo '<option value="br" ' . selected( $ta_new_lines, 'br', false ) . '>' . esc_html__( 'Automatically add <br>', 'repeaterkit' ) . '</option>';
+			echo '<option value="" ' . selected( $ta_new_lines, '', false ) . '>' . esc_html__( 'No formatting', 'repeaterkit' ) . '</option>';
+			echo '</select>';
+			echo '</div>';
+			echo '</div>';
+
+			// Number / Range Min, Max, Step.
+			echo '<div class="rpk-sf-opt rpk-sf-opt--number-bounds" style="' . ( $has_number ? '' : 'display:none;' ) . '">';
+			echo '<label>' . esc_html__( 'Minimum / Maximum / Step', 'repeaterkit' ) . '</label>';
+			echo '<div class="rpk-sf-opt-inline">';
+			echo '<input type="number" step="any" name="' . esc_attr( $row_prefix ) . '[min]" value="' . esc_attr( (string) ( $sf['min'] ?? '' ) ) . '" placeholder="' . esc_attr__( 'Min', 'repeaterkit' ) . '" />';
+			echo '<input type="number" step="any" name="' . esc_attr( $row_prefix ) . '[max]" value="' . esc_attr( (string) ( $sf['max'] ?? '' ) ) . '" placeholder="' . esc_attr__( 'Max', 'repeaterkit' ) . '" />';
+			echo '<input type="number" step="any" name="' . esc_attr( $row_prefix ) . '[step]" value="' . esc_attr( (string) ( $sf['step'] ?? '' ) ) . '" placeholder="' . esc_attr__( 'Step', 'repeaterkit' ) . '" />';
+			echo '</div>';
+			echo '</div>';
+
+			// Choices (select, checkbox, radio, button_group).
+			echo '<div class="rpk-sf-opt rpk-sf-opt--full rpk-sf-opt--choices" style="' . ( $has_choices ? '' : 'display:none;' ) . '">';
 			echo '<label>' . esc_html__( 'Choices (one per line, e.g. "value : Label")', 'repeaterkit' ) . '</label>';
 			echo '<textarea rows="3" name="' . esc_attr( $row_prefix ) . '[choices]" class="rpk-sf-opt-choices" placeholder="' . esc_attr( "red : Red\nblue : Blue\ngreen : Green" ) . '">' . esc_textarea( $choices_text ) . '</textarea>';
+			echo '</div>';
+
+			// Choice Return Format (select, checkbox, radio, button_group).
+			$choice_ret = $sf['return_format'] ?? 'value';
+			echo '<div class="rpk-sf-opt rpk-sf-opt--choice-return" style="' . ( $has_choice_fmt ? '' : 'display:none;' ) . '">';
+			echo '<label>' . esc_html__( 'Return Format', 'repeaterkit' ) . '</label>';
+			echo '<select name="' . esc_attr( $row_prefix ) . '[return_format]">';
+			echo '<option value="value" ' . selected( $choice_ret, 'value', false ) . '>' . esc_html__( 'Value', 'repeaterkit' ) . '</option>';
+			echo '<option value="label" ' . selected( $choice_ret, 'label', false ) . '>' . esc_html__( 'Label', 'repeaterkit' ) . '</option>';
+			echo '<option value="array" ' . selected( $choice_ret, 'array', false ) . '>' . esc_html__( 'Both (Array)', 'repeaterkit' ) . '</option>';
+			echo '</select>';
+			echo '</div>';
+
+			// Choice Layout (checkbox, radio, button_group).
+			$choice_layout = $sf['layout'] ?? 'vertical';
+			echo '<div class="rpk-sf-opt rpk-sf-opt--choice-layout" style="' . ( $has_choice_lay ? '' : 'display:none;' ) . '">';
+			echo '<label>' . esc_html__( 'Choice Layout', 'repeaterkit' ) . '</label>';
+			echo '<select name="' . esc_attr( $row_prefix ) . '[layout]">';
+			echo '<option value="vertical" ' . selected( $choice_layout, 'vertical', false ) . '>' . esc_html__( 'Vertical', 'repeaterkit' ) . '</option>';
+			echo '<option value="horizontal" ' . selected( $choice_layout, 'horizontal', false ) . '>' . esc_html__( 'Horizontal', 'repeaterkit' ) . '</option>';
+			echo '</select>';
 			echo '</div>';
 
 			// Select-specific toggles.
@@ -411,28 +476,112 @@ if ( ! class_exists( 'RepeaterKit_Field' ) && class_exists( 'acf_field' ) ) :
 			echo '<label class="rpk-sf-opt-check"><input type="checkbox" name="' . esc_attr( $row_prefix ) . '[multiple]" value="1" ' . checked( ! empty( $sf['multiple'] ), true, false ) . ' /> ' . esc_html__( 'Select Multiple', 'repeaterkit' ) . '</label>';
 			echo '</div>';
 
-			// Number / Range min, max, step.
-			echo '<div class="rpk-sf-opt rpk-sf-opt--number-bounds" style="' . ( $is_number_type ? '' : 'display:none;' ) . '">';
-			echo '<label>' . esc_html__( 'Min / Max / Step', 'repeaterkit' ) . '</label>';
-			echo '<div class="rpk-sf-opt-inline">';
-			echo '<input type="number" step="any" name="' . esc_attr( $row_prefix ) . '[min]" value="' . esc_attr( (string) ( $sf['min'] ?? '' ) ) . '" placeholder="' . esc_attr__( 'Min', 'repeaterkit' ) . '" />';
-			echo '<input type="number" step="any" name="' . esc_attr( $row_prefix ) . '[max]" value="' . esc_attr( (string) ( $sf['max'] ?? '' ) ) . '" placeholder="' . esc_attr__( 'Max', 'repeaterkit' ) . '" />';
-			echo '<input type="number" step="any" name="' . esc_attr( $row_prefix ) . '[step]" value="' . esc_attr( (string) ( $sf['step'] ?? '' ) ) . '" placeholder="' . esc_attr__( 'Step', 'repeaterkit' ) . '" />';
-			echo '</div>';
-			echo '</div>';
-
-			// Return Format (Image / File).
-			$ret_fmt = $sf['return_format'] ?? 'array';
-			echo '<div class="rpk-sf-opt rpk-sf-opt--return-format" style="' . ( $is_media_type ? '' : 'display:none;' ) . '">';
+			// Media Return Format & Library (Image / File).
+			$media_ret = $sf['return_format'] ?? 'array';
+			$media_lib = $sf['library'] ?? 'all';
+			echo '<div class="rpk-sf-opt rpk-sf-opt--media" style="' . ( $has_media ? '' : 'display:none;' ) . '">';
 			echo '<label>' . esc_html__( 'Return Format', 'repeaterkit' ) . '</label>';
 			echo '<select name="' . esc_attr( $row_prefix ) . '[return_format]">';
-			echo '<option value="array" ' . selected( $ret_fmt, 'array', false ) . '>' . esc_html__( 'Array', 'repeaterkit' ) . '</option>';
-			echo '<option value="url" ' . selected( $ret_fmt, 'url', false ) . '>' . esc_html__( 'URL', 'repeaterkit' ) . '</option>';
-			echo '<option value="id" ' . selected( $ret_fmt, 'id', false ) . '>' . esc_html__( 'ID', 'repeaterkit' ) . '</option>';
+			echo '<option value="array" ' . selected( $media_ret, 'array', false ) . '>' . esc_html__( 'Array', 'repeaterkit' ) . '</option>';
+			echo '<option value="url" ' . selected( $media_ret, 'url', false ) . '>' . esc_html__( 'URL', 'repeaterkit' ) . '</option>';
+			echo '<option value="id" ' . selected( $media_ret, 'id', false ) . '>' . esc_html__( 'ID', 'repeaterkit' ) . '</option>';
 			echo '</select>';
 			echo '</div>';
 
-			// Subfield Conditional Logic (per-row show/hide).
+			echo '<div class="rpk-sf-opt rpk-sf-opt--media" style="' . ( $has_media ? '' : 'display:none;' ) . '">';
+			echo '<label>' . esc_html__( 'Library', 'repeaterkit' ) . '</label>';
+			echo '<select name="' . esc_attr( $row_prefix ) . '[library]">';
+			echo '<option value="all" ' . selected( $media_lib, 'all', false ) . '>' . esc_html__( 'All', 'repeaterkit' ) . '</option>';
+			echo '<option value="uploadedTo" ' . selected( $media_lib, 'uploadedTo', false ) . '>' . esc_html__( 'Uploaded to post', 'repeaterkit' ) . '</option>';
+			echo '</select>';
+			echo '</div>';
+
+			echo '<div class="rpk-sf-opt rpk-sf-opt--media" style="' . ( $has_media ? '' : 'display:none;' ) . '">';
+			echo '<label>' . esc_html__( 'Allowed File Types', 'repeaterkit' ) . '</label>';
+			echo '<input type="text" name="' . esc_attr( $row_prefix ) . '[mime_types]" value="' . esc_attr( (string) ( $sf['mime_types'] ?? '' ) ) . '" placeholder="' . esc_attr__( 'e.g. jpg, png, pdf', 'repeaterkit' ) . '" />';
+			echo '</div>';
+
+			$prev_size = $sf['preview_size'] ?? 'medium';
+			echo '<div class="rpk-sf-opt rpk-sf-opt--image" style="' . ( $has_image ? '' : 'display:none;' ) . '">';
+			echo '<label>' . esc_html__( 'Preview Size', 'repeaterkit' ) . '</label>';
+			echo '<select name="' . esc_attr( $row_prefix ) . '[preview_size]">';
+			echo '<option value="thumbnail" ' . selected( $prev_size, 'thumbnail', false ) . '>' . esc_html__( 'Thumbnail', 'repeaterkit' ) . '</option>';
+			echo '<option value="medium" ' . selected( $prev_size, 'medium', false ) . '>' . esc_html__( 'Medium', 'repeaterkit' ) . '</option>';
+			echo '<option value="large" ' . selected( $prev_size, 'large', false ) . '>' . esc_html__( 'Large', 'repeaterkit' ) . '</option>';
+			echo '<option value="full" ' . selected( $prev_size, 'full', false ) . '>' . esc_html__( 'Full Size', 'repeaterkit' ) . '</option>';
+			echo '</select>';
+			echo '</div>';
+
+			// WYSIWYG Options.
+			$w_tabs    = $sf['tabs'] ?? 'all';
+			$w_toolbar = $sf['toolbar'] ?? 'full';
+			$w_media   = isset( $sf['media_upload'] ) ? (int) $sf['media_upload'] : 1;
+			echo '<div class="rpk-sf-opt rpk-sf-opt--wysiwyg" style="' . ( $has_wysiwyg ? '' : 'display:none;' ) . '">';
+			echo '<label>' . esc_html__( 'Editor Tabs & Toolbar', 'repeaterkit' ) . '</label>';
+			echo '<div class="rpk-sf-opt-inline-2">';
+			echo '<select name="' . esc_attr( $row_prefix ) . '[tabs]">';
+			echo '<option value="all" ' . selected( $w_tabs, 'all', false ) . '>' . esc_html__( 'Visual & Text', 'repeaterkit' ) . '</option>';
+			echo '<option value="visual" ' . selected( $w_tabs, 'visual', false ) . '>' . esc_html__( 'Visual Only', 'repeaterkit' ) . '</option>';
+			echo '<option value="text" ' . selected( $w_tabs, 'text', false ) . '>' . esc_html__( 'Text Only', 'repeaterkit' ) . '</option>';
+			echo '</select>';
+			echo '<select name="' . esc_attr( $row_prefix ) . '[toolbar]">';
+			echo '<option value="full" ' . selected( $w_toolbar, 'full', false ) . '>' . esc_html__( 'Full Toolbar', 'repeaterkit' ) . '</option>';
+			echo '<option value="basic" ' . selected( $w_toolbar, 'basic', false ) . '>' . esc_html__( 'Basic Toolbar', 'repeaterkit' ) . '</option>';
+			echo '</select>';
+			echo '</div>';
+			echo '<label class="rpk-sf-opt-check" style="margin-top:6px;"><input type="checkbox" name="' . esc_attr( $row_prefix ) . '[media_upload]" value="1" ' . checked( $w_media, 1, false ) . ' /> ' . esc_html__( 'Show Media Upload Buttons', 'repeaterkit' ) . '</label>';
+			echo '</div>';
+
+			// oEmbed Size.
+			echo '<div class="rpk-sf-opt rpk-sf-opt--oembed" style="' . ( $has_oembed ? '' : 'display:none;' ) . '">';
+			echo '<label>' . esc_html__( 'Embed Width / Height (px)', 'repeaterkit' ) . '</label>';
+			echo '<div class="rpk-sf-opt-inline-2">';
+			echo '<input type="number" min="0" name="' . esc_attr( $row_prefix ) . '[width]" value="' . esc_attr( (string) ( $sf['width'] ?? '' ) ) . '" placeholder="' . esc_attr__( 'Width (e.g. 640)', 'repeaterkit' ) . '" />';
+			echo '<input type="number" min="0" name="' . esc_attr( $row_prefix ) . '[height]" value="' . esc_attr( (string) ( $sf['height'] ?? '' ) ) . '" placeholder="' . esc_attr__( 'Height (e.g. 360)', 'repeaterkit' ) . '" />';
+			echo '</div>';
+			echo '</div>';
+
+			// True / False Options.
+			echo '<div class="rpk-sf-opt rpk-sf-opt--true-false" style="' . ( $has_true_false ? '' : 'display:none;' ) . '">';
+			echo '<label>' . esc_html__( 'Toggle Message', 'repeaterkit' ) . '</label>';
+			echo '<input type="text" name="' . esc_attr( $row_prefix ) . '[message]" value="' . esc_attr( (string) ( $sf['message'] ?? '' ) ) . '" placeholder="' . esc_attr__( 'Displayed alongside the checkbox/toggle', 'repeaterkit' ) . '" />';
+			echo '<div class="rpk-sf-opt-flags-row" style="margin-top:6px;">';
+			echo '<label class="rpk-sf-opt-check"><input type="checkbox" name="' . esc_attr( $row_prefix ) . '[ui]" value="1" ' . checked( ! empty( $sf['ui'] ), true, false ) . ' /> ' . esc_html__( 'Stylized UI', 'repeaterkit' ) . '</label>';
+			echo '<label class="rpk-sf-opt-check"><input type="checkbox" name="' . esc_attr( $row_prefix ) . '[default_value]" value="1" ' . checked( ! empty( $sf['default_value'] ), true, false ) . ' /> ' . esc_html__( 'Checked by Default', 'repeaterkit' ) . '</label>';
+			echo '</div>';
+			echo '</div>';
+
+			// Date / Time Picker Formats.
+			echo '<div class="rpk-sf-opt rpk-sf-opt--picker-fmt" style="' . ( $has_picker_fmt ? '' : 'display:none;' ) . '">';
+			echo '<label>' . esc_html__( 'Display Format / Return Format', 'repeaterkit' ) . '</label>';
+			echo '<div class="rpk-sf-opt-inline-2">';
+			echo '<input type="text" name="' . esc_attr( $row_prefix ) . '[display_format]" value="' . esc_attr( (string) ( $sf['display_format'] ?? '' ) ) . '" placeholder="' . esc_attr__( 'Display (e.g. d/m/Y)', 'repeaterkit' ) . '" />';
+			echo '<input type="text" name="' . esc_attr( $row_prefix ) . '[return_format]" value="' . esc_attr( (string) ( $sf['return_format'] ?? '' ) ) . '" placeholder="' . esc_attr__( 'Return (e.g. d/m/Y)', 'repeaterkit' ) . '" />';
+			echo '</div>';
+			echo '</div>';
+
+			$first_day = (int) ( $sf['first_day'] ?? 1 );
+			echo '<div class="rpk-sf-opt rpk-sf-opt--week-start" style="' . ( $has_week_start ? '' : 'display:none;' ) . '">';
+			echo '<label>' . esc_html__( 'Week Starts On', 'repeaterkit' ) . '</label>';
+			echo '<select name="' . esc_attr( $row_prefix ) . '[first_day]">';
+			echo '<option value="0" ' . selected( $first_day, 0, false ) . '>' . esc_html__( 'Sunday', 'repeaterkit' ) . '</option>';
+			echo '<option value="1" ' . selected( $first_day, 1, false ) . '>' . esc_html__( 'Monday', 'repeaterkit' ) . '</option>';
+			echo '<option value="6" ' . selected( $first_day, 6, false ) . '>' . esc_html__( 'Saturday', 'repeaterkit' ) . '</option>';
+			echo '</select>';
+			echo '</div>';
+
+			// Color Picker Options.
+			$color_ret = $sf['return_format'] ?? 'string';
+			echo '<div class="rpk-sf-opt rpk-sf-opt--color" style="' . ( $has_color ? '' : 'display:none;' ) . '">';
+			echo '<label>' . esc_html__( 'Color Return Format', 'repeaterkit' ) . '</label>';
+			echo '<select name="' . esc_attr( $row_prefix ) . '[return_format]">';
+			echo '<option value="string" ' . selected( $color_ret, 'string', false ) . '>' . esc_html__( 'Hex String', 'repeaterkit' ) . '</option>';
+			echo '<option value="array" ' . selected( $color_ret, 'array', false ) . '>' . esc_html__( 'RGBA Array', 'repeaterkit' ) . '</option>';
+			echo '</select>';
+			echo '<label class="rpk-sf-opt-check" style="margin-top:6px;"><input type="checkbox" name="' . esc_attr( $row_prefix ) . '[enable_opacity]" value="1" ' . checked( ! empty( $sf['enable_opacity'] ), true, false ) . ' /> ' . esc_html__( 'Enable Transparency', 'repeaterkit' ) . '</label>';
+			echo '</div>';
+
+			// Subfield Conditional Logic + Optional Table Width (clean bottom row).
 			$cl         = is_array( $sf['conditional_logic'] ?? null ) ? $sf['conditional_logic'] : array();
 			$cl_enabled = ! empty( $cl['enabled'] );
 			$cl_field   = (string) ( $cl['field'] ?? '' );
@@ -440,7 +589,10 @@ if ( ! class_exists( 'RepeaterKit_Field' ) && class_exists( 'acf_field' ) ) :
 			$cl_val     = (string) ( $cl['value'] ?? '' );
 
 			echo '<div class="rpk-sf-opt rpk-sf-opt--full rpk-sf-opt--conditional">';
+			echo '<div class="rpk-sf-opt-footer-bar">';
 			echo '<label class="rpk-sf-opt-check"><input type="checkbox" class="rpk-sf-cl-enable" name="' . esc_attr( $row_prefix ) . '[conditional_logic][enabled]" value="1" ' . checked( $cl_enabled, true, false ) . ' /> ' . esc_html__( 'Conditional Logic (Show this subfield only when...)', 'repeaterkit' ) . '</label>';
+			echo '<label class="rpk-sf-opt-width-inline"><span>' . esc_html__( 'Table Width (%)', 'repeaterkit' ) . '</span> <input type="number" min="0" max="100" step="1" name="' . esc_attr( $row_prefix ) . '[wrapper][width]" value="' . esc_attr( (string) ( $sf['wrapper']['width'] ?? '' ) ) . '" class="rpk-sf-opt-width" placeholder="' . esc_attr__( 'Auto', 'repeaterkit' ) . '" /></label>';
+			echo '</div>';
 			echo '<div class="rpk-sf-cl-rules" style="' . ( $cl_enabled ? '' : 'display:none;' ) . '">';
 			echo '<select class="rpk-sf-cl-field" name="' . esc_attr( $row_prefix ) . '[conditional_logic][field]" data-selected="' . esc_attr( $cl_field ) . '">';
 			echo '<option value="">' . esc_html__( '-- Select Subfield --', 'repeaterkit' ) . '</option>';

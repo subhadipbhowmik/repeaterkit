@@ -4,6 +4,13 @@ All notable changes to RepeaterKit are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.1] - 2026-12-23
+
+### Improved
+- Grouped Subfield Type dropdown into ACF categories (`Basic`, `Content`, `Choice`, `Advanced`).
+- Refined Subfield Options drawer so each field type only displays its own ACF-accurate settings (no `Default Value` on Image/File/Password/oEmbed/Date/Time; compact `Table Width (%)` in the drawer footer; fixed grid `min-width: 0` input clipping).
+- Added full per-type subfield options: `maxlength`, `rows`, `new_lines`, choice `return_format` & `layout`, media `library`, `mime_types`, `preview_size`, WYSIWYG `tabs`/`toolbar`/`media_upload`, oEmbed `width`/`height`, picker `display_format`/`return_format`/`first_day`, True/False `message`/`ui`, and Color Picker `enable_opacity`.
+
 ## [1.2.0] - 2026-12-23
 
 ### Added

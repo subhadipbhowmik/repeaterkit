@@ -158,21 +158,30 @@ class Schema {
 		$allowed_type_keys = array(
 			'default_value',
 			'placeholder',
+			'maxlength',
 			'choices',
 			'allow_null',
 			'multiple',
 			'ui',
+			'message',
+			'layout',
 			'min',
 			'max',
 			'step',
 			'return_format',
 			'library',
 			'mime_types',
+			'preview_size',
 			'display_format',
-			'return_format',
 			'first_day',
 			'rows',
 			'new_lines',
+			'tabs',
+			'toolbar',
+			'media_upload',
+			'enable_opacity',
+			'width',
+			'height',
 			'conditional_logic',
 		);
 
@@ -190,8 +199,12 @@ class Schema {
 						'operator' => in_array( $op, $ops, true ) ? $op : '==',
 						'value'    => sanitize_text_field( (string) ( $cl['value'] ?? '' ) ),
 					);
-				} elseif ( in_array( $prop, array( 'allow_null', 'multiple', 'ui' ), true ) ) {
+				} elseif ( in_array( $prop, array( 'allow_null', 'multiple', 'ui', 'media_upload', 'enable_opacity' ), true ) ) {
 					$normalized[ $prop ] = ! empty( $subfield[ $prop ] ) ? 1 : 0;
+				} elseif ( in_array( $prop, array( 'maxlength', 'rows', 'first_day', 'width', 'height' ), true ) ) {
+					$normalized[ $prop ] = '' === (string) $subfield[ $prop ] ? '' : absint( $subfield[ $prop ] );
+				} elseif ( is_string( $subfield[ $prop ] ) ) {
+					$normalized[ $prop ] = sanitize_text_field( $subfield[ $prop ] );
 				} else {
 					$normalized[ $prop ] = $subfield[ $prop ];
 				}

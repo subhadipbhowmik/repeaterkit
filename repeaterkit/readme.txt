@@ -4,7 +4,7 @@ Tags: acf, repeater, custom fields, repeater field, scf
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -235,6 +235,11 @@ Your saved post data remains completely safe in your database. If you uninstall 
 
 == Changelog ==
 
+= 1.2.1 =
+* Grouped Subfield Type selector into ACF categories (`Basic`, `Content`, `Choice`, `Advanced`) with `<optgroup>` headings.
+* Refined Subfield Options drawer to show only ACF-accurate options per field type (removed `Default Value` from Image/File/Password/oEmbed/Pickers, moved `Table Width (%)` to a compact footer setting, and fixed input clipping).
+* Added per-type ACF settings: Character Limit, Textarea Rows & New Lines, Choice Return Format & Layout, Image/File Library, Allowed File Types & Preview Size, WYSIWYG Tabs/Toolbar/Media Upload, oEmbed dimensions, Date/Time formats & Week Starts On, True/False Message & Stylized UI, and Color Picker transparency.
+
 = 1.2.0 =
 * Added Elementor Repeater Widget integration (`RepeaterKit Repeater` widget in Elementor).
 * Added Bricks Builder Query Loop (`RepeaterKit Repeater`) and `{rpk_subfield:name}` dynamic data tag support.
@@ -276,6 +281,9 @@ Your saved post data remains completely safe in your database. If you uninstall 
 * Zero external network calls and 100% privacy compliance.
 
 == Upgrade Notice ==
+
+= 1.2.1 =
+Refines the Sub Fields builder with grouped field types (`Basic`, `Content`, `Choice`, `Advanced`) and ACF-accurate per-type subfield options with zero clutter.
 
 = 1.2.0 =
 Adds Elementor Widget, Bricks Builder Query Loop, WP-CLI commands, WPML/Polylang config, REST API formatting, and an accessible inline Export/Import modal.

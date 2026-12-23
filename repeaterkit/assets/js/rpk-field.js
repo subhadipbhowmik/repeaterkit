@@ -1000,18 +1000,49 @@
 			return;
 		}
 
-		var isChoice = ['select', 'checkbox', 'radio', 'button_group'].indexOf(type) !== -1;
-		var isNumber = ['number', 'range'].indexOf(type) !== -1;
-		var isMedia = ['image', 'file'].indexOf(type) !== -1;
-		var isText = ['text', 'textarea', 'number', 'email', 'url', 'password'].indexOf(type) !== -1;
+		var hasDefault = ['text', 'textarea', 'number', 'range', 'email', 'url', 'select', 'checkbox', 'radio', 'button_group', 'wysiwyg', 'color_picker'].indexOf(type) !== -1;
+		var hasPlaceholder = ['text', 'textarea', 'number', 'email', 'url', 'password'].indexOf(type) !== -1;
+		var hasMaxlength = ['text', 'textarea'].indexOf(type) !== -1;
+		var hasTextarea = (type === 'textarea');
+		var hasNumber = ['number', 'range'].indexOf(type) !== -1;
+		var hasChoices = ['select', 'checkbox', 'radio', 'button_group'].indexOf(type) !== -1;
+		var hasChoiceLay = ['checkbox', 'radio', 'button_group'].indexOf(type) !== -1;
+		var hasMedia = ['image', 'file'].indexOf(type) !== -1;
+		var hasImage = (type === 'image');
+		var hasWysiwyg = (type === 'wysiwyg');
+		var hasOembed = (type === 'oembed');
+		var hasTrueFalse = (type === 'true_false');
+		var hasPickerFmt = ['date_picker', 'date_time_picker', 'time_picker'].indexOf(type) !== -1;
+		var hasWeekStart = ['date_picker', 'date_time_picker'].indexOf(type) !== -1;
+		var hasColor = (type === 'color_picker');
 
-		$optRow.find('.rpk-sf-opt--choices').toggle(isChoice);
-		$optRow.find('.rpk-sf-opt--select-flags').toggle(type === 'select');
-		$optRow.find('.rpk-sf-opt--number-bounds').toggle(isNumber);
-		$optRow.find('.rpk-sf-opt--return-format').toggle(isMedia);
-		$optRow.find('.rpk-sf-opt--placeholder').toggle(isText);
+		var rules = [
+			['.rpk-sf-opt--default', hasDefault],
+			['.rpk-sf-opt--placeholder', hasPlaceholder],
+			['.rpk-sf-opt--maxlength', hasMaxlength],
+			['.rpk-sf-opt--textarea', hasTextarea],
+			['.rpk-sf-opt--number-bounds', hasNumber],
+			['.rpk-sf-opt--choices', hasChoices],
+			['.rpk-sf-opt--choice-return', hasChoices],
+			['.rpk-sf-opt--choice-layout', hasChoiceLay],
+			['.rpk-sf-opt--select-flags', type === 'select'],
+			['.rpk-sf-opt--media', hasMedia],
+			['.rpk-sf-opt--image', hasImage],
+			['.rpk-sf-opt--wysiwyg', hasWysiwyg],
+			['.rpk-sf-opt--oembed', hasOembed],
+			['.rpk-sf-opt--true-false', hasTrueFalse],
+			['.rpk-sf-opt--picker-fmt', hasPickerFmt],
+			['.rpk-sf-opt--week-start', hasWeekStart],
+			['.rpk-sf-opt--color', hasColor]
+		];
 
-		if (isChoice && !$optRow.find('.rpk-sf-opt-choices').val().trim()) {
+		rules.forEach(function (pair) {
+			var $block = $optRow.find(pair[0]);
+			$block.toggle(pair[1]);
+			$block.find('input, select, textarea').prop('disabled', !pair[1]);
+		});
+
+		if (hasChoices && !$optRow.find('.rpk-sf-opt-choices').val().trim()) {
 			$optRow.show();
 			$row.find('.rpk-toggle-subfield-options').attr('aria-expanded', 'true');
 		}
@@ -1055,6 +1086,9 @@
 
 	$(document).ready(function () {
 		initSubfieldsSortable();
+		$('.rpk-subfields-list > .rpk-subfield-row').each(function () {
+			updateSubfieldOptionVisibility($(this), $(this).find('.rpk-sf-type').val() || 'text');
+		});
 	});
 
 	acf.addAction('append', function ($el) {
