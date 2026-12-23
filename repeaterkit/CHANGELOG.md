@@ -4,6 +4,16 @@ All notable changes to RepeaterKit are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-23
+
+### Added
+- Elementor `RepeaterKit Repeater` widget integration (`includes/class-rpk-elementor.php` and `includes/class-rpk-elementor-widget.php`).
+- Bricks Builder Query Loop (`repeaterkit_repeater`) and `{rpk_subfield:<name>}` dynamic data tag (`includes/class-rpk-bricks.php`).
+- WP-CLI commands `wp repeaterkit migrate` and `wp repeaterkit stats` (`includes/class-rpk-cli.php`).
+- Multilingual `wpml-config.xml` for WPML and Polylang.
+- REST API `format_value_for_rest()` support in `RepeaterKit_Field`.
+- Accessible inline Export/Import modal dialog (`role="dialog"`, `aria-modal="true"`, Escape to close, Copy & Download File).
+
 ## [1.1.0] - 2026-12-23
 
 ### Added

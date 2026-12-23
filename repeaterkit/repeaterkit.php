@@ -3,7 +3,7 @@
  * Plugin Name:       RepeaterKit - Repeater Fields for ACF
  * Plugin URI:        https://wordpress.org/plugins/repeaterkit/
  * Description:       A lightweight, accessible, and reliable repeater field type for Advanced Custom Fields (ACF) and Secure Custom Fields (SCF). Create repeating rows for FAQs, specs, team members, testimonials, and structured content.
- * Version:           1.1.0
+ * Version:           1.2.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Shubhadip Bhowmik
@@ -30,7 +30,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Plugin constants.
-define( 'REPEATERKIT_VERSION', '1.1.0' );
+define( 'REPEATERKIT_VERSION', '1.2.0' );
 define( 'REPEATERKIT_SCHEMA_VERSION', '1.0' );
 define( 'REPEATERKIT_FILE', __FILE__ );
 define( 'REPEATERKIT_PATH', plugin_dir_path( __FILE__ ) );
@@ -50,7 +50,10 @@ require_once REPEATERKIT_PATH . 'includes/class-rpk-assets.php';
 require_once REPEATERKIT_PATH . 'includes/class-rpk-export.php';
 require_once REPEATERKIT_PATH . 'includes/class-rpk-shortcode.php';
 require_once REPEATERKIT_PATH . 'includes/class-rpk-block.php';
+require_once REPEATERKIT_PATH . 'includes/class-rpk-elementor.php';
+require_once REPEATERKIT_PATH . 'includes/class-rpk-bricks.php';
 require_once REPEATERKIT_PATH . 'includes/class-rpk-migrator.php';
+require_once REPEATERKIT_PATH . 'includes/class-rpk-cli.php';
 require_once REPEATERKIT_PATH . 'includes/class-rpk-loop-manager.php';
 require_once REPEATERKIT_PATH . 'includes/template-api.php';
 require_once REPEATERKIT_PATH . 'includes/class-rpk-plugin.php';

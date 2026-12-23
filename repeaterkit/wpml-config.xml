@@ -1,0 +1,8 @@
+<wpml-config>
+	<custom-fields>
+		<custom-field action="translate" style="line">_rpk_id</custom-field>
+	</custom-fields>
+	<acf-field-types>
+		<field-type>repeaterkit_repeater</field-type>
+	</acf-field-types>
+</wpml-config>

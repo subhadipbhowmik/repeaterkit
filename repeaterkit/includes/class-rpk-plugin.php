@@ -76,8 +76,13 @@ class Plugin {
 		Shortcode::register_hooks();
 		Block::register_hooks();
 
-		// Admin ACF Pro <-> RepeaterKit Migrator.
+		// Page Builder Integrations (Elementor & Bricks).
+		Elementor::register_hooks();
+		Bricks::register_hooks();
+
+		// Admin Migrator & WP-CLI Commands.
 		Migrator::register_hooks();
+		CLI::register_hooks();
 	}
 
 	/**

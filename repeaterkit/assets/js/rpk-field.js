@@ -605,6 +605,103 @@
 		},
 
 		/**
+		 * Open an accessible inline modal for Export / Import (replaces prompt/alert).
+		 */
+		openTransferModal: function (opts) {
+			var $prevFocus = $(document.activeElement);
+			$('.rpk-modal-backdrop').remove();
+
+			var $backdrop = $('<div class="rpk-modal-backdrop" role="presentation">');
+			var $dialog = $('<div class="rpk-modal" role="dialog" aria-modal="true" aria-labelledby="rpk-modal-title">');
+			var $header = $('<div class="rpk-modal__header">');
+			$header.append($('<h2 id="rpk-modal-title" class="rpk-modal__title">').text(opts.title || 'Data Transfer'));
+			var $closeBtn = $('<button type="button" class="rpk-modal__close" aria-label="Close modal">&times;</button>');
+			$header.append($closeBtn);
+
+			var $body = $('<div class="rpk-modal__body">');
+			var $textarea = $('<textarea rows="10" class="rpk-modal__textarea">').val(opts.value || '');
+			if (opts.readOnly) {
+				$textarea.prop('readonly', true);
+			}
+			if (opts.placeholder) {
+				$textarea.attr('placeholder', opts.placeholder);
+			}
+			var $status = $('<p class="rpk-modal__status" aria-live="polite">');
+			$body.append($textarea, $status);
+
+			var $footer = $('<div class="rpk-modal__footer">');
+			var $cancelBtn = $('<button type="button" class="button button-secondary">Close</button>');
+			$footer.append($cancelBtn);
+
+			if (opts.readOnly) {
+				var $copyBtn = $('<button type="button" class="button button-secondary">Copy</button>');
+				var $dlBtn = $('<button type="button" class="button button-primary">Download File</button>');
+				$copyBtn.on('click', function () {
+					if (navigator.clipboard) {
+						navigator.clipboard.writeText($textarea.val()).then(function () {
+							$status.removeClass('rpk-modal__status--error').text('Copied to clipboard.');
+						});
+					}
+				});
+				$dlBtn.on('click', function () {
+					var blob = new Blob([$textarea.val()], { type: opts.mime || 'application/json;charset=utf-8;' });
+					var url = URL.createObjectURL(blob);
+					var a = document.createElement('a');
+					a.href = url;
+					a.download = opts.filename || 'repeaterkit.json';
+					document.body.appendChild(a);
+					a.click();
+					document.body.removeChild(a);
+					URL.revokeObjectURL(url);
+				});
+				$footer.append($copyBtn, $dlBtn);
+			} else {
+				var $importBtn = $('<button type="button" class="button button-primary">Import Rows</button>');
+				$importBtn.on('click', function () {
+					var val = $textarea.val();
+					if (!val || !val.trim()) {
+						$status.addClass('rpk-modal__status--error').text('Please paste valid data before importing.');
+						return;
+					}
+					$importBtn.prop('disabled', true);
+					opts.onSubmit(val, $status, function () {
+						closeModal();
+					}, function () {
+						$importBtn.prop('disabled', false);
+					});
+				});
+				$footer.append($importBtn);
+			}
+
+			$dialog.append($header, $body, $footer);
+			$backdrop.append($dialog);
+			$('body').append($backdrop);
+
+			function onKeyDown(ev) {
+				if (ev.key === 'Escape') {
+					closeModal();
+				}
+			}
+			function closeModal() {
+				$(document).off('keydown.rpkModal', onKeyDown);
+				$backdrop.remove();
+				if ($prevFocus && $prevFocus.length) {
+					$prevFocus.focus();
+				}
+			}
+
+			$closeBtn.on('click', closeModal);
+			$cancelBtn.on('click', closeModal);
+			$backdrop.on('click', function (ev) {
+				if (ev.target === $backdrop[0]) {
+					closeModal();
+				}
+			});
+			$(document).on('keydown.rpkModal', onKeyDown);
+			$textarea.focus();
+		},
+
+		/**
 		 * Export rows as JSON (RPK-D-002).
 		 */
 		onExportJSON: function (e) {
@@ -626,10 +723,12 @@
 				success: function (res) {
 					if (res.success && res.data && res.data.rows) {
 						var jsonString = JSON.stringify(res.data.rows, null, 2);
-						navigator.clipboard.writeText(jsonString).then(function () {
-							alert(self.getString('exportSuccess'));
-						}).catch(function () {
-							prompt('Copy your JSON data:', jsonString);
+						self.openTransferModal({
+							title: 'Export JSON',
+							readOnly: true,
+							value: jsonString,
+							mime: 'application/json;charset=utf-8;',
+							filename: (res.data.field || 'repeaterkit') + '.json'
 						});
 					}
 				}
@@ -642,36 +741,39 @@
 		onImportJSON: function (e) {
 			e.preventDefault();
 			var self = this;
-			var jsonInput = prompt(this.getString('importPrompt'));
-			if (!jsonInput || !jsonInput.trim()) {
-				return;
-			}
-
 			var fieldKey = this.$control().data('field-key');
 			var postId = $('#post_ID').val() || 0;
 
-			$.ajax({
-				url: window.repeaterkitData ? repeaterkitData.ajaxUrl : ajaxurl,
-				type: 'POST',
-				dataType: 'json',
-				data: {
-					action: 'repeaterkit_import_rows',
-					nonce: window.repeaterkitData ? repeaterkitData.nonce : '',
-					field_key: fieldKey,
-					post_id: postId,
-					json_data: jsonInput
-				},
-				success: function (res) {
-					if (res.success) {
-						alert(self.getString('importSuccess'));
-						// Reload page to reflect imported rows cleanly
-						window.location.reload();
-					} else {
-						alert(res.data.message || self.getString('importError'));
-					}
-				},
-				error: function () {
-					alert(self.getString('importError'));
+			this.openTransferModal({
+				title: 'Import JSON',
+				readOnly: false,
+				placeholder: this.getString('importPrompt'),
+				onSubmit: function (jsonInput, $status, done, reenable) {
+					$.ajax({
+						url: window.repeaterkitData ? repeaterkitData.ajaxUrl : ajaxurl,
+						type: 'POST',
+						dataType: 'json',
+						data: {
+							action: 'repeaterkit_import_rows',
+							nonce: window.repeaterkitData ? repeaterkitData.nonce : '',
+							field_key: fieldKey,
+							post_id: postId,
+							json_data: jsonInput
+						},
+						success: function (res) {
+							if (res.success) {
+								$status.removeClass('rpk-modal__status--error').text(self.getString('importSuccess'));
+								window.location.reload();
+							} else {
+								$status.addClass('rpk-modal__status--error').text((res.data && res.data.message) || self.getString('importError'));
+								reenable();
+							}
+						},
+						error: function () {
+							$status.addClass('rpk-modal__status--error').text(self.getString('importError'));
+							reenable();
+						}
+					});
 				}
 			});
 		},
@@ -697,15 +799,13 @@
 				},
 				success: function (res) {
 					if (res.success && res.data && typeof res.data.csv === 'string') {
-						var blob = new Blob([res.data.csv], { type: 'text/csv;charset=utf-8;' });
-						var url = URL.createObjectURL(blob);
-						var a = document.createElement('a');
-						a.href = url;
-						a.download = (res.data.field || 'repeaterkit') + '.csv';
-						document.body.appendChild(a);
-						a.click();
-						document.body.removeChild(a);
-						URL.revokeObjectURL(url);
+						self.openTransferModal({
+							title: 'Export CSV',
+							readOnly: true,
+							value: res.data.csv,
+							mime: 'text/csv;charset=utf-8;',
+							filename: (res.data.field || 'repeaterkit') + '.csv'
+						});
 					}
 				}
 			});
@@ -717,35 +817,39 @@
 		onImportCSV: function (e) {
 			e.preventDefault();
 			var self = this;
-			var csvInput = prompt('Paste CSV row data (first line must be subfield names):');
-			if (!csvInput || !csvInput.trim()) {
-				return;
-			}
-
 			var fieldKey = this.$control().data('field-key');
 			var postId = $('#post_ID').val() || 0;
 
-			$.ajax({
-				url: window.repeaterkitData ? repeaterkitData.ajaxUrl : ajaxurl,
-				type: 'POST',
-				dataType: 'json',
-				data: {
-					action: 'repeaterkit_import_csv',
-					nonce: window.repeaterkitData ? repeaterkitData.nonce : '',
-					field_key: fieldKey,
-					post_id: postId,
-					csv_data: csvInput
-				},
-				success: function (res) {
-					if (res.success) {
-						alert(self.getString('importSuccess'));
-						window.location.reload();
-					} else {
-						alert((res.data && res.data.message) ? res.data.message : self.getString('importError'));
-					}
-				},
-				error: function () {
-					alert(self.getString('importError'));
+			this.openTransferModal({
+				title: 'Import CSV',
+				readOnly: false,
+				placeholder: 'Paste CSV row data (first line must be subfield names)...',
+				onSubmit: function (csvInput, $status, done, reenable) {
+					$.ajax({
+						url: window.repeaterkitData ? repeaterkitData.ajaxUrl : ajaxurl,
+						type: 'POST',
+						dataType: 'json',
+						data: {
+							action: 'repeaterkit_import_csv',
+							nonce: window.repeaterkitData ? repeaterkitData.nonce : '',
+							field_key: fieldKey,
+							post_id: postId,
+							csv_data: csvInput
+						},
+						success: function (res) {
+							if (res.success) {
+								$status.removeClass('rpk-modal__status--error').text(self.getString('importSuccess'));
+								window.location.reload();
+							} else {
+								$status.addClass('rpk-modal__status--error').text((res.data && res.data.message) ? res.data.message : self.getString('importError'));
+								reenable();
+							}
+						},
+						error: function () {
+							$status.addClass('rpk-modal__status--error').text(self.getString('importError'));
+							reenable();
+						}
+					});
 				}
 			});
 		},

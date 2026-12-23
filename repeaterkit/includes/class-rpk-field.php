@@ -931,6 +931,18 @@ if ( ! class_exists( 'RepeaterKit_Field' ) && class_exists( 'acf_field' ) ) :
 		public function get_rest_schema( array $field ) {
 			return Schema::get_rest_schema( $field );
 		}
+
+		/**
+		 * Format field value for WordPress REST API responses.
+		 *
+		 * @param mixed      $value   Raw stored value.
+		 * @param string|int $post_id Post ID.
+		 * @param array      $field   Field configuration array.
+		 * @return array
+		 */
+		public function format_value_for_rest( $value, $post_id, array $field ): array {
+			return $this->format_value( $value, $post_id, $field );
+		}
 	}
 
 endif;

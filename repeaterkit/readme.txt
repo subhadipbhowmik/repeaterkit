@@ -4,7 +4,7 @@ Tags: acf, repeater, custom fields, repeater field, scf
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -235,6 +235,14 @@ Your saved post data remains completely safe in your database. If you uninstall 
 
 == Changelog ==
 
+= 1.2.0 =
+* Added Elementor Repeater Widget integration (`RepeaterKit Repeater` widget in Elementor).
+* Added Bricks Builder Query Loop (`RepeaterKit Repeater`) and `{rpk_subfield:name}` dynamic data tag support.
+* Added WP-CLI commands (`wp repeaterkit migrate` and `wp repeaterkit stats`) for large-site migrations.
+* Added `wpml-config.xml` for WPML and Polylang multilingual compatibility.
+* Added WordPress REST API `format_value_for_rest()` support.
+* Replaced browser `prompt()` and `alert()` popups on Export/Import with an accessible inline modal dialog (Escape key, copy to clipboard, and one-click JSON/CSV file download).
+
 = 1.1.0 =
 * Added no-code `[repeaterkit]` Shortcode (`list`, `grid`, `table`, `accordion` layouts) with strict late escaping.
 * Added native Gutenberg Block (`RepeaterKit Repeater`) for no-code display in Block Themes and Full Site Editing.
@@ -268,6 +276,9 @@ Your saved post data remains completely safe in your database. If you uninstall 
 * Zero external network calls and 100% privacy compliance.
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+Adds Elementor Widget, Bricks Builder Query Loop, WP-CLI commands, WPML/Polylang config, REST API formatting, and an accessible inline Export/Import modal.
 
 = 1.1.0 =
 Major feature release: adds [repeaterkit] Shortcode, Gutenberg Repeater Block, Subfield Conditional Logic, CSV Export/Import, Live Code Generator, Admin Pagination & Search, and ACF Pro Migrator.
