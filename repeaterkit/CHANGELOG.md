@@ -4,6 +4,20 @@ All notable changes to RepeaterKit are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-23
+
+### Added
+- **Complete Runtime & Frontend Parity for Per-Type Subfield Options (`includes/class-rpk-subfields.php`)**:
+  - Enforced `maxlength` on `text` and `textarea` subfields during sanitization (multibyte-safe).
+  - Supported `rgba()` / `hsla()` color strings on `color_picker` when `enable_opacity` is enabled.
+  - Applied `new_lines` (`wpautop`, `br`, raw) on `textarea` subfields during `format_value()`.
+  - Applied `return_format` (`value`, `label`, `array`) on `select`, `checkbox`, `radio`, and `button_group` subfields.
+  - Applied `return_format` on `date_picker`, `date_time_picker`, and `time_picker` subfields.
+  - Applied `wp_oembed_get()` with configured `width` and `height` on `oembed` subfields.
+  - Added numeric casting on `range` subfields in `format_value()`.
+- **ACF Pro Repeater JSON Converter (`includes/class-rpk-migrator.php`)**:
+  - Added `Migrator::convert_acf_json()` and a new UI section under `Tools -> RepeaterKit Migrator` to convert ACF Pro `"repeater"` field group exports into `"repeaterkit_repeater"` JSON (or import directly via `acf_import_field_group()`).
+
 ## [1.2.1] - 2026-12-23
 
 ### Improved

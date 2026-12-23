@@ -4,7 +4,7 @@ Tags: acf, repeater, custom fields, repeater field, scf
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.1
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -235,6 +235,10 @@ Your saved post data remains completely safe in your database. If you uninstall 
 
 == Changelog ==
 
+= 1.3.0 =
+* Wired all per-type subfield options into runtime sanitization and frontend formatting: `maxlength` enforcement on Text/Textarea, `new_lines` (`wpautop`/`br`/raw) on Textarea, `return_format` (`value`/`label`/`array`) on Select/Checkbox/Radio, `return_format` on Date/Date-Time/Time Pickers, `wp_oembed_get()` with `width`/`height` on oEmbed, numeric casting on Range, and `rgba()`/`hsla()` validation on Color Picker with transparency enabled.
+* Added an ACF Pro Repeater JSON Converter in `Tools -> RepeaterKit Migrator` to convert exported ACF Pro `"repeater"` field groups into RepeaterKit (`"repeaterkit_repeater"`) JSON or import them directly into ACF.
+
 = 1.2.1 =
 * Grouped Subfield Type selector into ACF categories (`Basic`, `Content`, `Choice`, `Advanced`) with `<optgroup>` headings.
 * Refined Subfield Options drawer to show only ACF-accurate options per field type (removed `Default Value` from Image/File/Password/oEmbed/Pickers, moved `Table Width (%)` to a compact footer setting, and fixed input clipping).
@@ -281,6 +285,9 @@ Your saved post data remains completely safe in your database. If you uninstall 
 * Zero external network calls and 100% privacy compliance.
 
 == Upgrade Notice ==
+
+= 1.3.0 =
+Completes runtime & frontend formatting parity for all per-type subfield settings (`new_lines`, `maxlength`, choice & date return formats, oEmbed dimensions, Color Picker opacity) and adds an ACF Pro Field Group JSON Converter under Tools -> RepeaterKit Migrator.
 
 = 1.2.1 =
 Refines the Sub Fields builder with grouped field types (`Basic`, `Content`, `Choice`, `Advanced`) and ACF-accurate per-type subfield options with zero clutter.

@@ -3,7 +3,7 @@
  * Plugin Name:       RepeaterKit - Repeater Fields for ACF
  * Plugin URI:        https://wordpress.org/plugins/repeaterkit/
  * Description:       A lightweight, accessible, and reliable repeater field type for Advanced Custom Fields (ACF) and Secure Custom Fields (SCF). Create repeating rows for FAQs, specs, team members, testimonials, and structured content.
- * Version:           1.2.1
+ * Version:           1.3.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Shubhadip Bhowmik
@@ -30,7 +30,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Plugin constants.
-define( 'REPEATERKIT_VERSION', '1.2.1' );
+define( 'REPEATERKIT_VERSION', '1.3.0' );
 define( 'REPEATERKIT_SCHEMA_VERSION', '1.0' );
 define( 'REPEATERKIT_FILE', __FILE__ );
 define( 'REPEATERKIT_PATH', plugin_dir_path( __FILE__ ) );

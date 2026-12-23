@@ -188,14 +188,26 @@ class Subfields {
 				return ! empty( $value ) ? 1 : 0;
 
 			case 'textarea':
-				return sanitize_textarea_field( (string) $value );
+				$textarea_val = sanitize_textarea_field( (string) $value );
+				$maxlength    = isset( $subfield['maxlength'] ) ? (int) $subfield['maxlength'] : 0;
+				if ( $maxlength > 0 ) {
+					$textarea_val = function_exists( 'mb_substr' ) ? mb_substr( $textarea_val, 0, $maxlength, 'UTF-8' ) : substr( $textarea_val, 0, $maxlength );
+				}
+				return $textarea_val;
 
 			case 'wysiwyg':
 				return wp_kses_post( (string) $value );
 
 			case 'color_picker':
-				$hex = sanitize_hex_color( (string) $value );
-				return $hex ? $hex : sanitize_text_field( (string) $value );
+				$raw_color = trim( (string) $value );
+				$hex       = sanitize_hex_color( $raw_color );
+				if ( $hex ) {
+					return $hex;
+				}
+				if ( ! empty( $subfield['enable_opacity'] ) && preg_match( '/^(rgba?|hsla?)\(\s*\d{1,3}%?\s*,\s*\d{1,3}%?\s*,\s*\d{1,3}%?(?:\s*,\s*(?:0|1|0?\.\d+))?\s*\)$/i', $raw_color ) ) {
+					return $raw_color;
+				}
+				return '';
 
 			case 'date_picker':
 			case 'time_picker':
@@ -242,12 +254,14 @@ class Subfields {
 
 			case 'text':
 			default:
-				// Fallback text sanitization (with 10,000 char maximum length guard).
-				$text_val = (string) $value;
-				if ( strlen( $text_val ) > 10000 ) {
-					$text_val = substr( $text_val, 0, 10000 );
+				// Fallback text sanitization (with subfield maxlength or 10,000 char guard).
+				$text_val  = sanitize_text_field( (string) $value );
+				$maxlength = ( 'text' === $type && isset( $subfield['maxlength'] ) ) ? (int) $subfield['maxlength'] : 0;
+				$limit     = ( $maxlength > 0 ) ? min( $maxlength, 10000 ) : 10000;
+				if ( strlen( $text_val ) > $limit ) {
+					$text_val = function_exists( 'mb_substr' ) ? mb_substr( $text_val, 0, $limit, 'UTF-8' ) : substr( $text_val, 0, $limit );
 				}
-				return sanitize_text_field( $text_val );
+				return $text_val;
 		}
 	}
 
@@ -322,11 +336,54 @@ class Subfields {
 				$attachment = acf_get_attachment( $attachment_id );
 				return $attachment ? $attachment : false;
 
+			case 'textarea':
+				$new_lines = $subfield['new_lines'] ?? 'wpautop';
+				if ( 'wpautop' === $new_lines ) {
+					return wpautop( (string) $value );
+				} elseif ( 'br' === $new_lines ) {
+					return nl2br( (string) $value );
+				}
+				return (string) $value;
+
 			case 'wysiwyg':
 				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Standard WordPress post content filter.
 				return apply_filters( 'the_content', (string) $value );
 
+			case 'oembed':
+				$embed_args = array();
+				if ( ! empty( $subfield['width'] ) && (int) $subfield['width'] > 0 ) {
+					$embed_args['width'] = (int) $subfield['width'];
+				}
+				if ( ! empty( $subfield['height'] ) && (int) $subfield['height'] > 0 ) {
+					$embed_args['height'] = (int) $subfield['height'];
+				}
+				if ( function_exists( 'wp_oembed_get' ) ) {
+					$embed_html = wp_oembed_get( (string) $value, $embed_args );
+					if ( false !== $embed_html && '' !== $embed_html ) {
+						return $embed_html;
+					}
+				}
+				return esc_url( (string) $value );
+
+			case 'select':
+			case 'checkbox':
+			case 'radio':
+			case 'button_group':
+				$choices       = ! empty( $subfield['choices'] ) && is_array( $subfield['choices'] ) ? $subfield['choices'] : array();
+				$return_format = $subfield['return_format'] ?? 'value';
+				return self::format_choice_value( $value, $choices, (string) $return_format );
+
+			case 'date_picker':
+			case 'date_time_picker':
+			case 'time_picker':
+				$return_format = $subfield['return_format'] ?? '';
+				if ( '' !== $return_format ) {
+					return self::format_date_value( (string) $value, (string) $return_format, $type );
+				}
+				return $value;
+
 			case 'number':
+			case 'range':
 				return is_numeric( $value ) ? ( false !== strpos( (string) $value, '.' ) ? (float) $value : (int) $value ) : $value;
 
 			case 'true_false':
@@ -337,5 +394,78 @@ class Subfields {
 		}
 
 		return apply_filters( 'repeaterkit/format_subfield_value', $value, $subfield, $post_id );
+	}
+
+	/**
+	 * Format a choice subfield value according to its return_format ('value', 'label', 'array').
+	 *
+	 * @param mixed  $value         Stored choice value(s).
+	 * @param array  $choices       Associative choice map [value => label].
+	 * @param string $return_format Target return format.
+	 * @return mixed
+	 */
+	protected static function format_choice_value( $value, array $choices, string $return_format ) {
+		if ( 'value' === $return_format ) {
+			return $value;
+		}
+
+		$format_single = function ( $item ) use ( $choices, $return_format ) {
+			$key   = (string) $item;
+			$label = isset( $choices[ $key ] ) ? (string) $choices[ $key ] : $key;
+			if ( 'label' === $return_format ) {
+				return $label;
+			}
+			if ( 'array' === $return_format ) {
+				return array(
+					'value' => $key,
+					'label' => $label,
+				);
+			}
+			return $item;
+		};
+
+		if ( is_array( $value ) ) {
+			return array_map( $format_single, $value );
+		}
+
+		return $format_single( $value );
+	}
+
+	/**
+	 * Format a stored date/time string according to the subfield return_format.
+	 *
+	 * @param string $value         Stored date/time string.
+	 * @param string $return_format PHP date() format string.
+	 * @param string $type          Subfield type ('date_picker', 'date_time_picker', 'time_picker').
+	 * @return string
+	 */
+	protected static function format_date_value( string $value, string $return_format, string $type ): string {
+		if ( '' === $value || '' === $return_format ) {
+			return $value;
+		}
+
+		if ( function_exists( 'acf_format_date' ) ) {
+			$formatted = acf_format_date( $value, $return_format );
+			if ( is_string( $formatted ) && '' !== $formatted ) {
+				return $formatted;
+			}
+		}
+
+		$storage_formats = array(
+			'date_picker'      => 'Ymd',
+			'date_time_picker' => 'Y-m-d H:i:s',
+			'time_picker'      => 'H:i:s',
+		);
+
+		$dt = isset( $storage_formats[ $type ] ) ? \DateTimeImmutable::createFromFormat( $storage_formats[ $type ], $value ) : false;
+		if ( false === $dt ) {
+			$ts = strtotime( $value );
+			if ( false === $ts ) {
+				return $value;
+			}
+			return function_exists( 'date_i18n' ) ? date_i18n( $return_format, $ts ) : gmdate( $return_format, $ts );
+		}
+
+		return $dt->format( $return_format );
 	}
 }
