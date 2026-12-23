@@ -76,6 +76,17 @@ class Subfields {
 			$subfield['id'] = 'acf-' . $subfield['key'] . '-' . $row_id;
 		}
 
+		// Attach conditional logic attributes on the ACF wrapper if enabled.
+		$cl = $subfield['conditional_logic'] ?? array();
+		if ( ! empty( $cl['enabled'] ) && ! empty( $cl['field'] ) ) {
+			if ( ! isset( $subfield['wrapper'] ) || ! is_array( $subfield['wrapper'] ) ) {
+				$subfield['wrapper'] = array();
+			}
+			$subfield['wrapper']['data-rpk-cl-field'] = sanitize_key( (string) $cl['field'] );
+			$subfield['wrapper']['data-rpk-cl-op']    = (string) ( $cl['operator'] ?? '==' );
+			$subfield['wrapper']['data-rpk-cl-val']   = (string) ( $cl['value'] ?? '' );
+		}
+
 		if ( 'table' === $context ) {
 			// For table layout, render inside a td without outer label wrapper.
 			echo '<td class="rpk-table__cell rpk-table__cell--' . esc_attr( $subfield['type'] ) . '" data-name="' . esc_attr( $subfield['name'] ) . '">';
@@ -129,6 +140,7 @@ class Subfields {
 				return sanitize_email( (string) $value );
 
 			case 'url':
+			case 'oembed':
 				return esc_url_raw( (string) $value );
 
 			case 'true_false':

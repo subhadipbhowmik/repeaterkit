@@ -69,8 +69,15 @@ class Plugin {
 		// Asset management.
 		Assets::register_hooks();
 
-		// JSON Export & Import endpoints.
+		// JSON & CSV Export / Import endpoints.
 		Export::register_hooks();
+
+		// Frontend Shortcode & Gutenberg Block.
+		Shortcode::register_hooks();
+		Block::register_hooks();
+
+		// Admin ACF Pro <-> RepeaterKit Migrator.
+		Migrator::register_hooks();
 	}
 
 	/**

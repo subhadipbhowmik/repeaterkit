@@ -1,27 +1,32 @@
 ﻿RepeaterKit Production ZIP Manifest
 ===================================
 ZIP File: E:\wp-pluggin\wp-pluggin\build\repeaterkit.zip
-Total Entries: 18
+Total Entries: 23
 
 Archive Entry                                        Length (B) Compressed (B)
 -------------------------------------------------- ------------ ------------
-repeaterkit/assets/css/rpk-field.css                      12411         2621
-repeaterkit/assets/js/rpk-field.js                        21923         5502
-repeaterkit/CHANGELOG.md                                   2557         1325
+repeaterkit/assets/css/rpk-field.css                      14158         2929
+repeaterkit/assets/css/rpk-frontend.css                    1781          621
+repeaterkit/assets/js/rpk-block.js                         3055         1014
+repeaterkit/assets/js/rpk-field.js                        32558         7613
+repeaterkit/CHANGELOG.md                                   3780         1852
 repeaterkit/includes/class-rpk-assets.php                  2785         1032
+repeaterkit/includes/class-rpk-block.php                   3192         1243
 repeaterkit/includes/class-rpk-compat.php                  2692         1047
-repeaterkit/includes/class-rpk-export.php                  4548         1451
-repeaterkit/includes/class-rpk-field.php                  34027         7155
+repeaterkit/includes/class-rpk-export.php                  8415         2361
+repeaterkit/includes/class-rpk-field.php                  40986         8485
 repeaterkit/includes/class-rpk-logger.php                  1549          747
 repeaterkit/includes/class-rpk-loop-manager.php            3330         1010
-repeaterkit/includes/class-rpk-plugin.php                  1820          752
-repeaterkit/includes/class-rpk-schema.php                  7788         2364
+repeaterkit/includes/class-rpk-migrator.php                7971         2554
+repeaterkit/includes/class-rpk-plugin.php                  2004          818
+repeaterkit/includes/class-rpk-schema.php                  8824         2616
+repeaterkit/includes/class-rpk-shortcode.php               8879         2638
 repeaterkit/includes/class-rpk-storage.php                 5728         1987
-repeaterkit/includes/class-rpk-subfields.php               9486         2699
+repeaterkit/includes/class-rpk-subfields.php              10070         2858
 repeaterkit/includes/template-api.php                      4340         1469
 repeaterkit/LICENSE                                       11776         4599
-repeaterkit/readme.txt                                    14333         5577
-repeaterkit/repeaterkit.php                                2407          920
+repeaterkit/readme.txt                                    16657         6377
+repeaterkit/repeaterkit.php                                2606          943
 repeaterkit/uninstall.php                                   926          442
 
 Forbidden files found: NO (PASS)

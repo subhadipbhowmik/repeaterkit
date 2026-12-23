@@ -167,6 +167,61 @@ if ( ! class_exists( 'RepeaterKit_Field' ) && class_exists( 'acf_field' ) ) :
 					'choices'      => $choices,
 				)
 			);
+
+			acf_render_field_setting(
+				$field,
+				array(
+					'label'        => __( 'Start Rows Collapsed', 'repeaterkit' ),
+					'instructions' => __( 'Collapse Block and Row items by default when opening the editor.', 'repeaterkit' ),
+					'type'         => 'true_false',
+					'name'         => 'collapsed_default',
+					'ui'           => 1,
+				)
+			);
+
+			acf_render_field_setting(
+				$field,
+				array(
+					'label'        => __( 'Default Rows (New Posts)', 'repeaterkit' ),
+					'instructions' => __( 'Pre-populate this many empty rows when creating a new post.', 'repeaterkit' ),
+					'type'         => 'number',
+					'name'         => 'default_rows',
+					'min'          => 0,
+					'max'          => 50,
+				)
+			);
+
+			acf_render_field_setting(
+				$field,
+				array(
+					'label'        => __( 'Pagination & Row Search', 'repeaterkit' ),
+					'instructions' => __( 'Enable live search filtering and client-side pagination for large repeaters.', 'repeaterkit' ),
+					'type'         => 'true_false',
+					'name'         => 'pagination',
+					'ui'           => 1,
+				)
+			);
+
+			acf_render_field_setting(
+				$field,
+				array(
+					'label'             => __( 'Rows Per Page', 'repeaterkit' ),
+					'instructions'      => __( 'Number of rows shown per page when pagination is enabled.', 'repeaterkit' ),
+					'type'              => 'number',
+					'name'              => 'rows_per_page',
+					'min'               => 1,
+					'max'               => 100,
+					'conditional_logic' => array(
+						array(
+							array(
+								'field'    => 'pagination',
+								'operator' => '==',
+								'value'    => '1',
+							),
+						),
+					),
+				)
+			);
 		}
 
 		/**
@@ -216,7 +271,18 @@ if ( ! class_exists( 'RepeaterKit_Field' ) && class_exists( 'acf_field' ) ) :
 
 			echo '<div class="rpk-subfields-footer">';
 			echo '<button type="button" class="button button-primary rpk-add-subfield"><span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span> ' . esc_html__( 'Add Subfield', 'repeaterkit' ) . '</button>';
+			echo '<button type="button" class="button button-secondary rpk-toggle-code-drawer" aria-expanded="false"><span class="dashicons dashicons-editor-code" aria-hidden="true"></span> ' . esc_html__( 'Get Code', 'repeaterkit' ) . '</button>';
 			echo '</div>';
+
+			// Live Code Snippet Generator Drawer.
+			echo '<div class="rpk-code-drawer" style="display: none;">';
+			echo '<div class="rpk-code-drawer__header">';
+			echo '<strong>' . esc_html__( 'Ready-to-Use Template Code & Shortcode', 'repeaterkit' ) . '</strong>';
+			echo '<button type="button" class="button button-small rpk-copy-code">' . esc_html__( 'Copy Code', 'repeaterkit' ) . '</button>';
+			echo '</div>';
+			echo '<textarea readonly rows="10" class="rpk-code-output" aria-label="' . esc_attr__( 'Generated RepeaterKit Code', 'repeaterkit' ) . '"></textarea>';
+			echo '</div>';
+
 			echo '</div>'; // .rpk-subfields-table-wrap
 
 			// Hidden template for new subfield row.
@@ -364,6 +430,32 @@ if ( ! class_exists( 'RepeaterKit_Field' ) && class_exists( 'acf_field' ) ) :
 			echo '<option value="url" ' . selected( $ret_fmt, 'url', false ) . '>' . esc_html__( 'URL', 'repeaterkit' ) . '</option>';
 			echo '<option value="id" ' . selected( $ret_fmt, 'id', false ) . '>' . esc_html__( 'ID', 'repeaterkit' ) . '</option>';
 			echo '</select>';
+			echo '</div>';
+
+			// Subfield Conditional Logic (per-row show/hide).
+			$cl         = is_array( $sf['conditional_logic'] ?? null ) ? $sf['conditional_logic'] : array();
+			$cl_enabled = ! empty( $cl['enabled'] );
+			$cl_field   = (string) ( $cl['field'] ?? '' );
+			$cl_op      = (string) ( $cl['operator'] ?? '==' );
+			$cl_val     = (string) ( $cl['value'] ?? '' );
+
+			echo '<div class="rpk-sf-opt rpk-sf-opt--full rpk-sf-opt--conditional">';
+			echo '<label class="rpk-sf-opt-check"><input type="checkbox" class="rpk-sf-cl-enable" name="' . esc_attr( $row_prefix ) . '[conditional_logic][enabled]" value="1" ' . checked( $cl_enabled, true, false ) . ' /> ' . esc_html__( 'Conditional Logic (Show this subfield only when...)', 'repeaterkit' ) . '</label>';
+			echo '<div class="rpk-sf-cl-rules" style="' . ( $cl_enabled ? '' : 'display:none;' ) . '">';
+			echo '<select class="rpk-sf-cl-field" name="' . esc_attr( $row_prefix ) . '[conditional_logic][field]" data-selected="' . esc_attr( $cl_field ) . '">';
+			echo '<option value="">' . esc_html__( '-- Select Subfield --', 'repeaterkit' ) . '</option>';
+			if ( '' !== $cl_field ) {
+				echo '<option value="' . esc_attr( $cl_field ) . '" selected="selected">' . esc_html( $cl_field ) . '</option>';
+			}
+			echo '</select>';
+			echo '<select class="rpk-sf-cl-op" name="' . esc_attr( $row_prefix ) . '[conditional_logic][operator]">';
+			echo '<option value="==" ' . selected( $cl_op, '==', false ) . '>' . esc_html__( 'is equal to', 'repeaterkit' ) . '</option>';
+			echo '<option value="!=" ' . selected( $cl_op, '!=', false ) . '>' . esc_html__( 'is not equal to', 'repeaterkit' ) . '</option>';
+			echo '<option value="!empty" ' . selected( $cl_op, '!empty', false ) . '>' . esc_html__( 'has any value', 'repeaterkit' ) . '</option>';
+			echo '<option value="empty" ' . selected( $cl_op, 'empty', false ) . '>' . esc_html__( 'is empty', 'repeaterkit' ) . '</option>';
+			echo '</select>';
+			echo '<input type="text" class="rpk-sf-cl-val" name="' . esc_attr( $row_prefix ) . '[conditional_logic][value]" value="' . esc_attr( $cl_val ) . '" placeholder="' . esc_attr__( 'Comparison value', 'repeaterkit' ) . '" />';
+			echo '</div>';
 			echo '</div>';
 
 			echo '</div>'; // .rpk-sf-options-grid
@@ -568,12 +660,28 @@ if ( ! class_exists( 'RepeaterKit_Field' ) && class_exists( 'acf_field' ) ) :
 		 * @return void
 		 */
 		public function render_field( $field ) {
-			$field  = Schema::normalize_field( $field );
-			$rows   = is_array( $field['value'] ) ? $field['value'] : array();
-			$layout = $field['layout'];
-			$min    = (int) $field['min'];
-			$max    = (int) $field['max'];
-			$count  = count( $rows );
+			global $pagenow;
+			$field         = Schema::normalize_field( $field );
+			$rows          = is_array( $field['value'] ) ? $field['value'] : array();
+			$layout        = $field['layout'];
+			$min           = (int) $field['min'];
+			$max           = (int) $field['max'];
+			$default_rows  = (int) ( $field['default_rows'] ?? 0 );
+			$pagination    = ! empty( $field['pagination'] );
+			$rows_per_page = max( 1, (int) ( $field['rows_per_page'] ?? 10 ) );
+
+			// Pre-populate initial rows on brand-new posts when configured.
+			if ( empty( $rows ) && 'post-new.php' === (string) $pagenow && ( $default_rows > 0 || $min > 0 ) ) {
+				$initial_count = max( $default_rows, $min );
+				if ( $max > 0 ) {
+					$initial_count = min( $initial_count, $max );
+				}
+				for ( $i = 0; $i < $initial_count; $i++ ) {
+					$rows[] = array( '_rpk_id' => 'r_' . substr( md5( 'init_' . $i . '_' . $field['key'] ), 0, 8 ) );
+				}
+			}
+
+			$count = count( $rows );
 
 			$wrapper_attrs = array(
 				'class'                => 'rpk-repeater rpk-repeater--' . esc_attr( $layout ),
@@ -584,6 +692,8 @@ if ( ! class_exists( 'RepeaterKit_Field' ) && class_exists( 'acf_field' ) ) :
 				'data-field-key'       => esc_attr( $field['key'] ),
 				'data-button-label'    => esc_attr( $field['button_label'] ),
 				'data-collapsed-field' => esc_attr( $field['collapsed'] ),
+				'data-pagination'      => $pagination ? '1' : '0',
+				'data-rows-per-page'   => esc_attr( (string) $rows_per_page ),
 			);
 
 			$attrs_string = '';
@@ -593,7 +703,7 @@ if ( ! class_exists( 'RepeaterKit_Field' ) && class_exists( 'acf_field' ) ) :
 
 			echo '<div' . $attrs_string . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 
-			// Top toolbar: collapse/expand all (block/row only) and JSON export/import.
+			// Top toolbar: collapse/expand all, live search (when pagination enabled), and JSON/CSV export/import.
 			echo '<div class="rpk-toolbar">';
 			echo '<div class="rpk-toolbar__left">';
 			if ( 'table' !== $layout ) {
@@ -601,11 +711,18 @@ if ( ! class_exists( 'RepeaterKit_Field' ) && class_exists( 'acf_field' ) ) :
 				echo ' &middot; ';
 				echo '<button type="button" class="button-link rpk-action-expand-all">' . esc_html__( 'Expand all', 'repeaterkit' ) . '</button>';
 			}
+			if ( $pagination ) {
+				echo '<input type="search" class="rpk-search-rows" placeholder="' . esc_attr__( 'Filter rows...', 'repeaterkit' ) . '" aria-label="' . esc_attr__( 'Filter repeater rows', 'repeaterkit' ) . '" />';
+			}
 			echo '</div>';
 			echo '<div class="rpk-toolbar__right">';
 			echo '<button type="button" class="button-link rpk-action-export" title="' . esc_attr__( 'Export rows as JSON', 'repeaterkit' ) . '">' . esc_html__( 'Export JSON', 'repeaterkit' ) . '</button>';
 			echo ' &middot; ';
 			echo '<button type="button" class="button-link rpk-action-import" title="' . esc_attr__( 'Import rows from JSON', 'repeaterkit' ) . '">' . esc_html__( 'Import JSON', 'repeaterkit' ) . '</button>';
+			echo ' &middot; ';
+			echo '<button type="button" class="button-link rpk-action-export-csv" title="' . esc_attr__( 'Export rows as CSV', 'repeaterkit' ) . '">' . esc_html__( 'Export CSV', 'repeaterkit' ) . '</button>';
+			echo ' &middot; ';
+			echo '<button type="button" class="button-link rpk-action-import-csv" title="' . esc_attr__( 'Import rows from CSV', 'repeaterkit' ) . '">' . esc_html__( 'Import CSV', 'repeaterkit' ) . '</button>';
 			echo '</div>';
 			echo '</div>';
 
@@ -666,9 +783,18 @@ if ( ! class_exists( 'RepeaterKit_Field' ) && class_exists( 'acf_field' ) ) :
 			echo '<span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span> ' . esc_html( $field['button_label'] );
 			echo '</button>';
 
+			echo '<div class="rpk-footer__right">';
+			if ( $pagination ) {
+				echo '<div class="rpk-pagination" style="display:none;">';
+				echo '<button type="button" class="button button-small rpk-page-prev" aria-label="' . esc_attr__( 'Previous page', 'repeaterkit' ) . '">&lsaquo;</button>';
+				echo '<span class="rpk-page-info">1 / 1</span>';
+				echo '<button type="button" class="button button-small rpk-page-next" aria-label="' . esc_attr__( 'Next page', 'repeaterkit' ) . '">&rsaquo;</button>';
+				echo '</div>';
+			}
 			echo '<span class="rpk-row-counter" aria-live="polite">';
 			$this->render_row_counter_text( $count, $max );
 			echo '</span>';
+			echo '</div>';
 			echo '</div>';
 
 			// Hidden template for client-side dynamic addition (RPK-R-001).
@@ -722,11 +848,13 @@ if ( ! class_exists( 'RepeaterKit_Field' ) && class_exists( 'acf_field' ) ) :
 				// Block or row layout.
 				/* translators: %s: Row number */
 				$row_aria_label = sprintf( __( 'Row %s', 'repeaterkit' ), $row_num );
-				echo '<div class="rpk-row rpk-row--' . esc_attr( $layout ) . '" data-rpk-row="1" data-id="' . esc_attr( $row_id ) . '" role="group" aria-label="' . esc_attr( $row_aria_label ) . '">';
+				$is_collapsed   = ! $is_template && ! empty( $field['collapsed_default'] );
+				$row_class      = 'rpk-row rpk-row--' . esc_attr( $layout ) . ( $is_collapsed ? ' rpk-row--collapsed' : '' );
+				echo '<div class="' . esc_attr( $row_class ) . '" data-rpk-row="1" data-id="' . esc_attr( $row_id ) . '" role="group" aria-label="' . esc_attr( $row_aria_label ) . '">';
 				echo '<div class="rpk-row__header">';
 				echo '<div class="rpk-row__header-left">';
 				echo '<button type="button" class="rpk-row__handle" aria-label="' . esc_attr__( 'Drag to reorder', 'repeaterkit' ) . '"><span class="dashicons dashicons-menu"></span></button>';
-				echo '<button type="button" class="rpk-row__toggle" aria-expanded="true" aria-controls="rpk-content-' . esc_attr( $row_id ) . '">';
+				echo '<button type="button" class="rpk-row__toggle" aria-expanded="' . ( $is_collapsed ? 'false' : 'true' ) . '" aria-controls="rpk-content-' . esc_attr( $row_id ) . '">';
 				echo '<span class="dashicons dashicons-arrow-down-alt2 rpk-row__toggle-icon" aria-hidden="true"></span>';
 				/* translators: %s: Row order markup */
 				$row_title_text = sprintf( esc_html__( 'Row %s', 'repeaterkit' ), '<span class="rpk-row__order">' . esc_html( (string) $row_num ) . '</span>' );

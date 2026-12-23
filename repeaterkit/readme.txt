@@ -4,7 +4,7 @@ Tags: acf, repeater, custom fields, repeater field, scf
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -235,6 +235,16 @@ Your saved post data remains completely safe in your database. If you uninstall 
 
 == Changelog ==
 
+= 1.1.0 =
+* Added no-code `[repeaterkit]` Shortcode (`list`, `grid`, `table`, `accordion` layouts) with strict late escaping.
+* Added native Gutenberg Block (`RepeaterKit Repeater`) for no-code display in Block Themes and Full Site Editing.
+* Added per-row Subfield Conditional Logic (`==`, `!=`, `empty`, `!empty`) in the Subfield Options drawer.
+* Added CSV Export & Import alongside JSON Export & Import (with spreadsheet formula-injection neutralization).
+* Added Live Code Snippet Generator (`Get Code` button) in the Sub Fields builder for instant copy-paste PHP loops and shortcodes.
+* Added Presentation settings for Start Rows Collapsed, Default Rows (New Posts), and Admin Pagination + Live Row Search.
+* Added ACF Pro <-> RepeaterKit Migrator under Tools -> RepeaterKit Migrator (with Dry Run preview).
+* Improved Secure Custom Fields (SCF) compatibility and fixed overlapping select dropdown carets in the Block Editor.
+
 = 1.0.2 =
 * Added WordPress 6.5+ `Requires Plugins: advanced-custom-fields` dependency header for native dependency checks.
 * Fixed `+ Add Subfield` and `+ Add Row` button icon vertical alignment with label text.
@@ -258,6 +268,9 @@ Your saved post data remains completely safe in your database. If you uninstall 
 * Zero external network calls and 100% privacy compliance.
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Major feature release: adds [repeaterkit] Shortcode, Gutenberg Repeater Block, Subfield Conditional Logic, CSV Export/Import, Live Code Generator, Admin Pagination & Search, and ACF Pro Migrator.
 
 = 1.0.2 =
 Adds WordPress native Plugin Dependency header (`Requires Plugins: advanced-custom-fields`) and polishes button icon alignment and Sub Fields Actions column spacing.

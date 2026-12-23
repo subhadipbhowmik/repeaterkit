@@ -566,16 +566,57 @@
 	font-style: italic;
 }
 
+.rpk-repeater select,
+.rpk-subfields-table select,
+.rpk-subfield-options-row select {
+	background-image: none !important;
+	-webkit-appearance: menulist !important;
+	appearance: menulist !important;
+	padding-right: 8px !important;
+}
+
+.rpk-search-rows {
+	margin-left: 8px;
+	height: 26px !important;
+	min-height: 26px !important;
+	font-size: 12px !important;
+	padding: 2px 8px !important;
+	width: 180px;
+}
+
+.rpk-footer__right {
+	display: inline-flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.rpk-pagination {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 12px;
+	color: #3c434a;
+}
+
+.rpk-sf-opt--conditional .rpk-sf-cl-rules {
+	display: grid;
+	grid-template-columns: 1fr 140px 1fr;
+	gap: 8px;
+	margin-top: 8px;
+}
+
 .rpk-subfields-footer {
 	padding: 10px 12px;
 	background: #f6f7f7;
 	border-top: 1px solid #dcdcde;
 	display: flex;
 	align-items: center;
-	justify-content: flex-start;
+	justify-content: space-between;
+	gap: 10px;
 }
 
-.rpk-subfields-footer .rpk-add-subfield {
+.rpk-subfields-footer .rpk-add-subfield,
+.rpk-subfields-footer .rpk-toggle-code-drawer {
 	display: inline-flex !important;
 	align-items: center !important;
 	justify-content: center;
@@ -585,13 +626,42 @@
 	padding: 4px 12px !important;
 }
 
-.rpk-subfields-footer .rpk-add-subfield .dashicons {
+.rpk-subfields-footer .rpk-add-subfield .dashicons,
+.rpk-subfields-footer .rpk-toggle-code-drawer .dashicons {
 	font-size: 16px;
 	width: 16px;
 	height: 16px;
 	line-height: 16px !important;
 	margin: 0 !important;
 	vertical-align: middle;
+}
+
+.rpk-code-drawer {
+	padding: 12px 14px;
+	background: #f8fafc;
+	border-top: 1px solid #dcdcde;
+}
+
+.rpk-code-drawer__header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 8px;
+	font-size: 12px;
+	color: #1d2327;
+}
+
+.rpk-code-output {
+	width: 100%;
+	font-family: Consolas, Monaco, monospace;
+	font-size: 12px;
+	line-height: 1.5;
+	background: #ffffff;
+	color: #1d2327;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	padding: 10px;
+	box-sizing: border-box;
 }
 
 /* ==========================================================================

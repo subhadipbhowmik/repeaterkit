@@ -4,6 +4,22 @@ All notable changes to RepeaterKit are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-23
+
+### Added
+- `[repeaterkit]` Shortcode with `list`, `grid`, `table`, and `accordion` layouts.
+- Native Gutenberg Block (`repeaterkit/repeater-display`) for Block Themes.
+- Per-row Subfield Conditional Logic (`==`, `!=`, `empty`, `!empty`).
+- CSV Export & Import endpoints with formula-injection protection.
+- Live Code Snippet Generator (`Get Code`) in the Sub Fields builder.
+- Presentation settings: Start Rows Collapsed, Default Rows (New Posts), Admin Pagination & Live Row Search.
+- `Tools -> RepeaterKit Migrator` for ACF Pro multi-meta <-> RepeaterKit single-meta migration.
+
+### Fixed
+- Removed `Requires Plugins: advanced-custom-fields` header so Secure Custom Fields (SCF) users are never blocked.
+- Fixed overlapping double `<select>` dropdown arrows in the Block Editor and Sub Fields builder.
+- Fixed `oembed` subfield sanitization to use `esc_url_raw()`.
+
 ## [1.0.2] - 2026-12-18
 
 ### Added

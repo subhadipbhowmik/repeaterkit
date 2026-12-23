@@ -36,14 +36,17 @@ class Schema {
 	 */
 	public static function get_field_defaults(): array {
 		return array(
-			'sub_fields'   => array(),
-			'layout'       => 'table',
-			'min'          => 0,
-			'max'          => 0,
-			'button_label' => __( 'Add Row', 'repeaterkit' ),
-			'collapsed'    => '',
-			'default_rows' => 0,
-			'_rpk_v'       => REPEATERKIT_SCHEMA_VERSION,
+			'sub_fields'        => array(),
+			'layout'            => 'table',
+			'min'               => 0,
+			'max'               => 0,
+			'button_label'      => __( 'Add Row', 'repeaterkit' ),
+			'collapsed'         => '',
+			'collapsed_default' => 0,
+			'default_rows'      => 0,
+			'pagination'        => 0,
+			'rows_per_page'     => 10,
+			'_rpk_v'            => REPEATERKIT_SCHEMA_VERSION,
 		);
 	}
 
@@ -70,7 +73,11 @@ class Schema {
 			$field['min'] = $field['max'];
 		}
 
-		$field['button_label'] = ! empty( $field['button_label'] ) ? sanitize_text_field( (string) $field['button_label'] ) : __( 'Add Row', 'repeaterkit' );
+		$field['button_label']      = ! empty( $field['button_label'] ) ? sanitize_text_field( (string) $field['button_label'] ) : __( 'Add Row', 'repeaterkit' );
+		$field['collapsed_default'] = ! empty( $field['collapsed_default'] ) ? 1 : 0;
+		$field['default_rows']      = max( 0, min( 50, (int) $field['default_rows'] ) );
+		$field['pagination']        = ! empty( $field['pagination'] ) ? 1 : 0;
+		$field['rows_per_page']     = max( 1, min( 100, (int) $field['rows_per_page'] ) );
 
 		// Normalize subfields.
 		$normalized_subfields = array();
@@ -166,12 +173,23 @@ class Schema {
 			'first_day',
 			'rows',
 			'new_lines',
+			'conditional_logic',
 		);
 
 		foreach ( $allowed_type_keys as $prop ) {
 			if ( isset( $subfield[ $prop ] ) ) {
 				if ( 'choices' === $prop && is_string( $subfield['choices'] ) ) {
 					$normalized['choices'] = self::parse_choices_string( $subfield['choices'] );
+				} elseif ( 'conditional_logic' === $prop && is_array( $subfield['conditional_logic'] ) ) {
+					$cl  = $subfield['conditional_logic'];
+					$op  = (string) ( $cl['operator'] ?? '==' );
+					$ops = array( '==', '!=', 'empty', '!empty' );
+					$normalized['conditional_logic'] = array(
+						'enabled'  => ! empty( $cl['enabled'] ) ? 1 : 0,
+						'field'    => sanitize_key( (string) ( $cl['field'] ?? '' ) ),
+						'operator' => in_array( $op, $ops, true ) ? $op : '==',
+						'value'    => sanitize_text_field( (string) ( $cl['value'] ?? '' ) ),
+					);
 				} elseif ( in_array( $prop, array( 'allow_null', 'multiple', 'ui' ), true ) ) {
 					$normalized[ $prop ] = ! empty( $subfield[ $prop ] ) ? 1 : 0;
 				} else {
